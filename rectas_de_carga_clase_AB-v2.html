@@ -1,0 +1,3491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TP Amplificador Clase AB — Rectas de Carga (CC/CA) y Formas de Onda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       VARIABLES DE TEMA — MODO CLARO (INFORME WORD) POR DEFECTO Y MODO OSCURO
+       Combina la paleta técnica de Q1.html con las 3 secciones diferenciadas
+       ========================================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subcard: #f8fafc;
+      --bg-control: #eef2f7;
+      --border: #d8e1ec;
+      --border-strong: #b8c7d9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      /* Fondos suaves diferenciados por sección (Modo Claro) */
+      --sec1-bg: #eef5fc;
+      --sec1-border: #c9ddf2;
+      --sec2-bg: #edf7f2;
+      --sec2-border: #c6e4d5;
+      --sec3-bg: #fbf6ec;
+      --sec3-border: #e8dac2;
+
+      /* Barra flotante sticky */
+      --sticky-bg: rgba(255, 255, 255, 0.90);
+      --sticky-border: #cbd5e1;
+      --sticky-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+
+      /* Paleta técnica unificada (Q1.html + diseño multipanel) */
+      --accent-blue: #1d4ed8;
+      --accent-dc: #1d4ed8;
+      --accent-ac: #ea580c;
+      --accent-pd: #059669;
+      --accent-q: #c026d3;
+      --accent-swing: #d97706;
+      --accent-qt: #0284c7;
+      --accent-clip: #dc2626;
+      --accent-nominal: #94a3b8;
+
+      /* Formas de onda sincronizadas */
+      --wave-vl: #0284c7;
+      --wave-vm: #64748b;
+      --wave-vin: #16a34a;
+      --wave-iq2: #ea580c;
+      --wave-iq3: #9333ea;
+      --wave-ic1: #d97706;
+      --wave-limit: #dc2626;
+
+      /* Badges y alertas */
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --ok-border: #86efac;
+      --warn-bg: #fef2f2;
+      --warn-text: #991b1b;
+      --warn-border: #fca5a5;
+
+      /* Plot / Canvas / SVG */
+      --canvas-bg: #ffffff;
+      --plot-bg: #f8fafc;
+      --canvas-grid: #e2e8f0;
+      --canvas-axis: #334155;
+      --canvas-label: #0f172a;
+      --canvas-sublabel: #475569;
+
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-card: 12px;
+      --font-sans: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    body.dark {
+      --bg-page: #020617;
+      --bg-card: #0f172a;
+      --bg-subcard: #162033;
+      --bg-control: #1e293b;
+      --border: #263349;
+      --border-strong: #3b4c68;
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+
+      /* Fondos suaves diferenciados por sección (Modo Oscuro) */
+      --sec1-bg: #0b1424;
+      --sec1-border: #1e324f;
+      --sec2-bg: #091a16;
+      --sec2-border: #1a3b32;
+      --sec3-bg: #1a160e;
+      --sec3-border: #3a301f;
+
+      /* Barra flotante sticky */
+      --sticky-bg: rgba(15, 23, 42, 0.90);
+      --sticky-border: #334155;
+      --sticky-shadow: 0 10px 28px rgba(0, 0, 0, 0.50);
+
+      --accent-blue: #60a5fa;
+      --accent-dc: #3b82f6;
+      --accent-ac: #f97316;
+      --accent-pd: #10b981;
+      --accent-q: #e879f9;
+      --accent-swing: #facc15;
+      --accent-qt: #38bdf8;
+      --accent-clip: #f87171;
+      --accent-nominal: #64748b;
+
+      --wave-vl: #38bdf8;
+      --wave-vm: #94a3b8;
+      --wave-vin: #4ade80;
+      --wave-iq2: #fb923c;
+      --wave-iq3: #c084fc;
+      --wave-ic1: #facc15;
+      --wave-limit: #fb7185;
+
+      --ok-bg: rgba(16, 185, 129, 0.16);
+      --ok-text: #6ee7b7;
+      --ok-border: rgba(16, 185, 129, 0.40);
+      --warn-bg: rgba(244, 63, 94, 0.16);
+      --warn-text: #fda4af;
+      --warn-border: rgba(244, 63, 94, 0.45);
+
+      --canvas-bg: #0f172a;
+      --plot-bg: #0b1220;
+      --canvas-grid: #1e293b;
+      --canvas-axis: #94a3b8;
+      --canvas-label: #f1f5f9;
+      --canvas-sublabel: #94a3b8;
+
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.40);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 18px 18px 46px;
+    }
+
+    /* =========================================================================
+       ENCABEZADO PRINCIPAL
+       ========================================================================= */
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 7px;
+    }
+
+    .top-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid;
+    }
+
+    .top-badge.blue {
+      background: rgba(29, 78, 216, 0.10);
+      color: var(--accent-blue);
+      border-color: rgba(29, 78, 216, 0.28);
+    }
+
+    .top-badge.green {
+      background: rgba(5, 150, 105, 0.10);
+      color: var(--accent-pd);
+      border-color: rgba(5, 150, 105, 0.30);
+    }
+
+    .header-title h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .specs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .spec-pill {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 500;
+      background: var(--bg-control);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    button, select {
+      font-family: var(--font-sans);
+      font-size: 0.81rem;
+      font-weight: 600;
+      border-radius: 9px;
+      padding: 7px 12px;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    button:hover, select:hover { background: var(--bg-control); }
+    button:active { transform: translateY(1px); }
+
+    button.primary {
+      background: var(--accent-dc);
+      color: #ffffff;
+      border-color: var(--accent-dc);
+    }
+    button.primary:hover { filter: brightness(1.08); }
+
+    button.mini {
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+    }
+
+    button.mini.accent {
+      background: rgba(29, 78, 216, 0.10);
+      color: var(--accent-blue);
+      border-color: rgba(29, 78, 216, 0.30);
+    }
+
+    button.mini.accent:hover {
+      background: var(--accent-dc);
+      color: #ffffff;
+      border-color: var(--accent-dc);
+    }
+
+    button.preset-btn.active {
+      background: var(--accent-dc);
+      color: #ffffff;
+      border-color: var(--accent-dc);
+    }
+
+    /* =========================================================================
+       CONTENEDORES DE SECCIÓN CON FONDOS SUAVES DIFERENCIADOS
+       ========================================================================= */
+    .section-shell {
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      margin-bottom: 22px;
+      border: 1px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .section-shell.sec-1 { background-color: var(--sec1-bg); border-color: var(--sec1-border); }
+    .section-shell.sec-2 { background-color: var(--sec2-bg); border-color: var(--sec2-border); margin-bottom: 20px; }
+    .section-shell.sec-3 { background-color: var(--sec3-bg); border-color: var(--sec3-border); }
+
+    .interactive-scope { position: relative; }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .section-header .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .zoom-hint-banner {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* Barra de capas y presets para Word (inspirada en Q1.html) */
+    .layers-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .layers-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      font-size: 0.77rem;
+    }
+
+    .layers-title {
+      font-weight: 700;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      font-size: 0.70rem;
+      letter-spacing: 0.04em;
+    }
+
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk-label input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--accent-dc);
+      cursor: pointer;
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch-line { display: inline-block; width: 17px; height: 3px; border-radius: 2px; }
+    .swatch-dashed { display: inline-block; width: 17px; height: 0; border-top: 2.5px dashed; }
+    .swatch-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+
+    /* =========================================================================
+       BARRA FLOTANTE STICKY DE CONTROLES TEMPORALES Y PARÁMETROS
+       ========================================================================= */
+    .sticky-toolbar {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+      background: var(--sticky-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--sticky-border);
+      border-radius: 13px;
+      box-shadow: var(--sticky-shadow);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sticky-main-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px 12px;
+    }
+
+    .sticky-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-phase-group {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .phase-compact {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 220px;
+      flex: 1 1 230px;
+      max-width: 340px;
+    }
+
+    .phase-compact label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .phase-compact input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-dc);
+      cursor: pointer;
+    }
+
+    .phase-readout {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent-dc);
+      white-space: nowrap;
+      min-width: 96px;
+      text-align: right;
+    }
+
+    .speed-compact {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .speed-compact select { padding: 5px 7px; font-size: 0.76rem; }
+
+    .sticky-telemetry {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .status-pill.ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .status-pill.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+
+    .quick-metrics {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-main);
+    }
+
+    .qm-chip {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 7px;
+      white-space: nowrap;
+    }
+    .qm-chip b { color: var(--accent-blue); }
+
+    .btn-params-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg-subcard);
+      border-color: var(--border-strong);
+      font-size: 0.78rem;
+      padding: 6px 11px;
+    }
+    .btn-params-toggle[aria-expanded="true"] {
+      background: var(--accent-dc);
+      color: #ffffff;
+      border-color: var(--accent-dc);
+    }
+
+    .sticky-params-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .sticky-params-drawer.open { display: block; }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 1120px) {
+      .sliders-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .sliders-grid { grid-template-columns: 1fr; }
+    }
+
+    .slider-card {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 3px;
+      gap: 6px;
+    }
+    .slider-top label { font-size: 0.75rem; font-weight: 700; color: var(--text-main); }
+    .slider-readout { font-family: var(--font-mono); font-size: 0.79rem; font-weight: 700; color: var(--accent-dc); }
+    .slider-card input[type="range"] { width: 100%; accent-color: var(--accent-dc); cursor: pointer; }
+    .slider-limits {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-soft);
+    }
+
+    .drawer-reset-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-subcard);
+      border: 1px dashed var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    /* Banner de alerta física (estilo Q1.html) */
+    .alert-banner {
+      display: none;
+      border-radius: 12px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      padding: 10px 14px;
+      font-size: 0.80rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+    .alert-banner.visible { display: flex; }
+
+    /* =========================================================================
+       GRILLA DE 3 COLUMNAS Y TARJETAS DE GRÁFICOS
+       ========================================================================= */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 1160px) {
+      .charts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Modo expandido 1x1 para capturas grandes en Sección 1 */
+    .chart-card.expanded {
+      grid-column: 1 / -1;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-head h3 { font-size: 0.94rem; font-weight: 760; color: var(--text-main); }
+    .card-head .role { font-size: 0.74rem; color: var(--text-soft); margin-top: 2px; }
+
+    .card-tools {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-control);
+      color: var(--accent-blue);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .svg-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      cursor: crosshair;
+      user-select: none;
+    }
+    .svg-wrap.can-pan { cursor: grab; }
+    .svg-wrap.dragging { cursor: grabbing; }
+    .svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      touch-action: none;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 268px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .canvas-wrap canvas, .wave-canvas-wrap canvas { cursor: crosshair; }
+
+    .wave-stack { display: flex; flex-direction: column; gap: 16px; }
+    .wave-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .wave-canvas-wrap.compact { height: 295px; }
+
+    @media (max-width: 640px) {
+      .wave-canvas-wrap, .wave-canvas-wrap.compact { height: 255px; }
+    }
+
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    .eq-box {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .eq-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .eq-label { font-weight: 700; color: var(--text-main); }
+    .eq-val { font-family: var(--font-mono); color: var(--text-main); font-size: 0.71rem; }
+
+    /* =========================================================================
+       TELEMETRÍA DETALLADA DE SECCIÓN 2
+       ========================================================================= */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 1080px) {
+      .telemetry-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .telemetry-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .tel-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      box-shadow: var(--shadow);
+    }
+    .tel-label {
+      font-size: 0.67rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 750;
+    }
+    .tel-value {
+      font-family: var(--font-mono);
+      font-size: 0.90rem;
+      font-weight: 760;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+    .tel-sub {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* =========================================================================
+       SECCIÓN 3: FORMAS DE ONDA TEMPORALES SINCRONIZADAS
+       ========================================================================= */
+    .wave-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wave-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+    }
+
+    .live-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 780px) {
+      .live-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .live-cell {
+      background: var(--bg-subcard);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .live-cell span:first-child {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      text-transform: uppercase;
+    }
+    .live-cell span:last-child {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 750;
+      color: var(--text-main);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-size: 0.78rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    footer {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-soft);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ===================================================================
+         ENCABEZADO PRINCIPAL
+         =================================================================== -->
+    <header>
+      <div class="header-title">
+        <div class="badge-row">
+          <span class="top-badge blue">Electrónica Analógica 1 · UNSJ Bioingeniería</span>
+          <span class="top-badge green">Borrador unificado: V<sub>D</sub> = V<sub>BE</sub> = 0,70 V · I<sub>CQ1</sub> = 30 mA · I<sub>Q</sub> = 20 mA</span>
+        </div>
+        <h1>Amplificador de Audio Clase AB — Rectas de Carga (CC/CA) y Formas de Onda</h1>
+        <p>Gráficos vectoriales exportables (PNG 2× / SVG) para informe Word, evolución dinámica del punto Q y formas de onda sincronizadas</p>
+        <div class="specs-bar">
+          <span class="spec-pill">V<sub>CC</sub> = 12 V</span>
+          <span class="spec-pill">R<sub>L</sub> = 8 Ω</span>
+          <span class="spec-pill">P<sub>L</sub> = 1,00 W</span>
+          <span class="spec-pill">Q<sub>1</sub> = 2N2222A (h<sub>FE</sub>=200)</span>
+          <span class="spec-pill">Q<sub>2</sub>/Q<sub>3</sub> = BD139 / BD140 (h<sub>FE</sub>=100)</span>
+          <span class="spec-pill">D<sub>1</sub>,D<sub>2</sub> = 1N4007 (V<sub>BB</sub>=1,40 V)</span>
+          <span class="spec-pill">R<sub>1</sub> = 180 Ω</span>
+          <span class="spec-pill">R<sub>E</sub> = 10 Ω</span>
+          <span class="spec-pill">R<sub>2</sub> = 33 kΩ (10k + pot 25k)</span>
+          <span class="spec-pill">C<sub>1</sub> = 1000 µF · C<sub>2</sub> = 22 µF</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btnResetHeader" type="button" title="Restablecer todos los parámetros y vistas a condición nominal">Restablecer Nominales</button>
+        <button id="btnTheme" class="primary" type="button" title="Alternar entre Tema Claro (Informe Word) y Modo Oscuro">🌙 Modo Oscuro</button>
+      </div>
+    </header>
+
+    <!-- ===================================================================
+         SECCIÓN 1: RECTAS DE CARGA ESTÁTICA (CC) Y DINÁMICA (CA) NOMINALES
+         VECTORIALES SVG CON EXPORTACIÓN PNG 2X / SVG, CAPAS, ZOOM Y PANEO
+         =================================================================== -->
+    <section class="section-shell sec-1" aria-label="Sección 1: Rectas de carga nominales">
+      <div class="section-header">
+        <div>
+          <h2>Sección 1 – Rectas de Carga Estática (CC) y Dinámica (CA) · Condición Nominal del Borrador</h2>
+          <p class="subtitle">V<sub>PM</sub> = 5,95 V · Q<sub>1</sub>(4,95 V; 30 mA) · Q<sub>2</sub>(6,05 V; 20 mA) · Q<sub>3</sub>(5,95 V; 20 mA) · Excursión nominal P<sub>L</sub> = 1,00 W (V<sub>Lp</sub> = 4,0 V; I<sub>p</sub> = 500 mA)</p>
+        </div>
+        <span class="zoom-hint-banner">Rueda: zoom · Arrastrar: paneo · Doble clic: 1× · Botones PNG 2× / SVG en cada tarjeta</span>
+      </div>
+
+      <!-- Barra de visibilidad de capas + presets para capturas del informe Word -->
+      <div class="layers-toolbar">
+        <div class="layers-group">
+          <span class="layers-title">Capas:</span>
+          <label class="chk-label">
+            <input type="checkbox" id="chkCC" checked />
+            <span class="swatch-line" style="background: var(--accent-dc);"></span>
+            Recta CC
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chkCA" checked />
+            <span class="swatch-line" style="background: var(--accent-ac);"></span>
+            Recta CA
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chkExc" checked />
+            <span class="swatch-line" style="background: var(--accent-swing); height: 4px;"></span>
+            Excursión 1,00 W
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chkPD" checked />
+            <span class="swatch-dashed" style="border-color: var(--accent-pd);"></span>
+            Hipérbola P<sub>Dmax</sub>
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chkSat" checked />
+            <span class="swatch-dot" style="background: var(--accent-clip);"></span>
+            Zona saturación
+          </label>
+          <label class="chk-label">
+            <input type="checkbox" id="chkLabels" checked />
+            Etiquetas extremos
+          </label>
+        </div>
+        <div class="layers-group">
+          <span class="layers-title">Presets Word:</span>
+          <button id="presetCC" class="mini preset-btn" type="button" title="Mostrar solo rectas estáticas CC (para Sección 3.3.3 E)">Solo CC (3.3.3 E)</button>
+          <button id="presetFull" class="mini preset-btn active" type="button" title="Mostrar rectas CC + CA + excursión nominal (para Sección 3.3.4 F)">CC + CA (3.3.4 F)</button>
+        </div>
+      </div>
+
+      <div class="charts-grid" id="staticGrid">
+        <!-- GRÁFICO 1: Q1 NOMINAL (SVG) -->
+        <article class="chart-card" id="card_statQ1">
+          <div class="card-head">
+            <div>
+              <h3>Q<sub>1</sub> — 2N2222A (NPN)</h3>
+              <div class="role">Excitador Emisor Común · Clase A (P<sub>Dmax</sub> = 625 mW)</div>
+            </div>
+            <div class="card-tools">
+              <button class="mini" type="button" data-expand="card_statQ1" title="Ampliar tarjeta a ancho completo para captura">Ampliar</button>
+              <button class="mini accent" type="button" data-png="statQ1" title="Descargar imagen PNG 2× (gráfico + ecuaciones)">PNG 2×</button>
+              <button class="mini" type="button" data-svg="statQ1" title="Descargar archivo vectorial SVG">SVG</button>
+            </div>
+          </div>
+          <div class="svg-wrap" id="wrap_statQ1">
+            <svg id="svgStatQ1" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="eq-box">
+            <div class="eq-row" data-layer="cc">
+              <span class="eq-label" style="color: var(--accent-dc);">Recta CC:</span>
+              <span class="eq-val">V<sub>CE1</sub> = 10,60 V − 190 Ω · I<sub>C1</sub> (Sat: 55,8 mA)</span>
+            </div>
+            <div class="eq-row" data-layer="ca">
+              <span class="eq-label" style="color: var(--accent-ac);">Recta CA:</span>
+              <span class="eq-val">r<sub>ca1</sub> = 161,0 Ω (Corte: 9,78 V · Sat: 60,8 mA)</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-label" style="color: var(--accent-q);">Punto Q<sub>1</sub>:</span>
+              <span class="eq-val">(4,95 V ; 30,0 mA) · P<sub>DQ1</sub> = 148,5 mW (23,8%)</span>
+            </div>
+            <div class="eq-row" data-layer="exc">
+              <span class="eq-label" style="color: var(--accent-swing);">Excursión 1 W:</span>
+              <span class="eq-val">Pico +: (9,22 V; 2,5 mA) · Pico −: (0,68 V; 56,9 mA)</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- GRÁFICO 2: Q2 NOMINAL (SVG) -->
+        <article class="chart-card" id="card_statQ2">
+          <div class="card-head">
+            <div>
+              <h3>Q<sub>2</sub> — BD139 (NPN)</h3>
+              <div class="role">Salida Push-Pull CC · Clase AB (P<sub>Dmax</sub> = 1,25 W libre)</div>
+            </div>
+            <div class="card-tools">
+              <button class="mini" type="button" data-expand="card_statQ2" title="Ampliar tarjeta a ancho completo para captura">Ampliar</button>
+              <button class="mini accent" type="button" data-png="statQ2" title="Descargar imagen PNG 2× (gráfico + ecuaciones)">PNG 2×</button>
+              <button class="mini" type="button" data-svg="statQ2" title="Descargar archivo vectorial SVG">SVG</button>
+            </div>
+          </div>
+          <div class="svg-wrap" id="wrap_statQ2">
+            <svg id="svgStatQ2" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="eq-box">
+            <div class="eq-row" data-layer="cc">
+              <span class="eq-label" style="color: var(--accent-dc);">Recta CC:</span>
+              <span class="eq-val">Vertical en V<sub>CEQ2</sub> = V<sub>CC</sub> − V<sub>PM</sub> = 6,05 V</span>
+            </div>
+            <div class="eq-row" data-layer="ca">
+              <span class="eq-label" style="color: var(--accent-ac);">Recta CA:</span>
+              <span class="eq-val">m = −1 / 8 Ω = −125 mA/V (Sat: 776 mA · Corte: 6,21 V)</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-label" style="color: var(--accent-q);">Punto Q<sub>2</sub>:</span>
+              <span class="eq-val">(6,05 V ; 20,0 mA) · P<sub>rep</sub> = 0,12 W · P<sub>nom</sub> = 0,455 W</span>
+            </div>
+            <div class="eq-row" data-layer="exc">
+              <span class="eq-label" style="color: var(--accent-swing);">Excursión 1 W:</span>
+              <span class="eq-val">I<sub>p</sub> = 500 mA (V<sub>CE2</sub>: 2,05 V a 10,05 V) · P<sub>max</sub> = 0,456 W</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- GRÁFICO 3: Q3 NOMINAL (SVG) -->
+        <article class="chart-card" id="card_statQ3">
+          <div class="card-head">
+            <div>
+              <h3>Q<sub>3</sub> — BD140 (PNP)</h3>
+              <div class="role">Salida Push-Pull CC · Clase AB (P<sub>Dmax</sub> = 1,25 W libre)</div>
+            </div>
+            <div class="card-tools">
+              <button class="mini" type="button" data-expand="card_statQ3" title="Ampliar tarjeta a ancho completo para captura">Ampliar</button>
+              <button class="mini accent" type="button" data-png="statQ3" title="Descargar imagen PNG 2× (gráfico + ecuaciones)">PNG 2×</button>
+              <button class="mini" type="button" data-svg="statQ3" title="Descargar archivo vectorial SVG">SVG</button>
+            </div>
+          </div>
+          <div class="svg-wrap" id="wrap_statQ3">
+            <svg id="svgStatQ3" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="eq-box">
+            <div class="eq-row" data-layer="cc">
+              <span class="eq-label" style="color: var(--accent-dc);">Recta CC:</span>
+              <span class="eq-val">Vertical en V<sub>ECQ3</sub> = V<sub>PM</sub> = 5,95 V</span>
+            </div>
+            <div class="eq-row" data-layer="ca">
+              <span class="eq-label" style="color: var(--accent-ac);">Recta CA:</span>
+              <span class="eq-val">m = −1 / 8 Ω = −125 mA/V (|Sat|: 764 mA · Corte: 6,11 V)</span>
+            </div>
+            <div class="eq-row">
+              <span class="eq-label" style="color: var(--accent-q);">Punto Q<sub>3</sub>:</span>
+              <span class="eq-val">(5,95 V ; 20,0 mA) · P<sub>rep</sub> = 0,12 W · P<sub>nom</sub> = 0,455 W</span>
+            </div>
+            <div class="eq-row" data-layer="exc">
+              <span class="eq-label" style="color: var(--accent-swing);">Excursión 1 W:</span>
+              <span class="eq-val">|I<sub>p</sub>| = 500 mA (V<sub>EC3</sub>: 1,95 V a 9,95 V) · P<sub>max</sub> = 0,456 W</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ÁMBITO INTERACTIVO: BARRA FLOTANTE STICKY + ALERTAS + SEC. 2 + SEC. 3
+         =================================================================== -->
+    <div class="interactive-scope">
+      <!-- BARRA FLOTANTE STICKY -->
+      <div class="sticky-toolbar" role="region" aria-label="Controles temporales flotantes">
+        <div class="sticky-main-row">
+          <div class="sticky-group">
+            <button id="btnToggleAnim" class="primary" type="button">⏸ Pausar</button>
+            <div class="speed-compact">
+              <label for="selectSpeed">Vel:</label>
+              <select id="selectSpeed" aria-label="Velocidad de animación">
+                <option value="0.25">0,25×</option>
+                <option value="0.5">0,5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+              </select>
+            </div>
+            <div class="quick-phase-group" aria-label="Fases rápidas">
+              <button type="button" class="mini quick-theta" data-theta="0" title="0° Reposo">0°</button>
+              <button type="button" class="mini quick-theta" data-theta="90" title="90° Pico positivo en entrada / Pico negativo en carga">90°</button>
+              <button type="button" class="mini quick-theta" data-theta="180" title="180° Cruce por cero">180°</button>
+              <button type="button" class="mini quick-theta" data-theta="270" title="270° Pico negativo en entrada / Pico positivo en carga">270°</button>
+            </div>
+          </div>
+
+          <div class="phase-compact">
+            <label for="sliderPhase">Fase ωt:</label>
+            <input type="range" id="sliderPhase" min="0" max="360" step="1" value="0" />
+            <span class="phase-readout" id="valPhase">0° · 0,00 ms</span>
+          </div>
+
+          <div class="sticky-telemetry">
+            <span class="status-pill ok" id="stickyStatus">Operación Lineal</span>
+            <div class="quick-metrics">
+              <span class="qm-chip">V<sub>PM</sub>: <b id="qmVm">5,93 V</b></span>
+              <span class="qm-chip">P<sub>L</sub>: <b id="qmPl">1,00 W</b></span>
+              <span class="qm-chip">v<sub>L</sub>(t): <b id="qmVl">0,00 V</b></span>
+            </div>
+            <button id="btnParamsToggle" class="btn-params-toggle" type="button" aria-expanded="false" aria-controls="paramsDrawer">
+              Parámetros del circuito ▾
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL DESPLEGABLE DE PARÁMETROS DEL CIRCUITO -->
+        <div id="paramsDrawer" class="sticky-params-drawer">
+          <div class="sliders-grid">
+            <div class="slider-card">
+              <div class="slider-top">
+                <label for="sliderR2">R<sub>2</sub> (10k + pot 25k)</label>
+                <span class="slider-readout" id="valR2">33,0 kΩ</span>
+              </div>
+              <input type="range" id="sliderR2" min="10" max="50" step="0.5" value="33" />
+              <div class="slider-limits"><span>10 kΩ</span><span>Pot: 10–35 kΩ</span><span>50 kΩ</span></div>
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <label for="sliderBeta1">Ganancia h<sub>FE1</sub> (Q<sub>1</sub>)</label>
+                <span class="slider-readout" id="valBeta1">200</span>
+              </div>
+              <input type="range" id="sliderBeta1" min="100" max="300" step="5" value="200" />
+              <div class="slider-limits"><span>100</span><span>±25%: 150–250</span><span>300</span></div>
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <label for="sliderVcc">Alimentación V<sub>CC</sub></label>
+                <span class="slider-readout" id="valVcc">12,0 V</span>
+              </div>
+              <input type="range" id="sliderVcc" min="9.0" max="15.0" step="0.5" value="12.0" />
+              <div class="slider-limits"><span>9,0 V</span><span>Nom: 12,0 V</span><span>15,0 V</span></div>
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <label for="sliderVin">Entrada V<sub>in,pp</sub></label>
+                <span class="slider-readout" id="valVin">0,67 V<sub>pp</sub></span>
+              </div>
+              <input type="range" id="sliderVin" min="0.00" max="1.20" step="0.01" value="0.67" />
+              <div class="slider-limits"><span>0,00 Vpp</span><span>Nom: 0,664–0,67</span><span>1,20 Vpp</span></div>
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <label for="sliderR1">Colector R<sub>1</sub></label>
+                <span class="slider-readout" id="valR1">180 Ω</span>
+              </div>
+              <input type="range" id="sliderR1" min="120" max="270" step="10" value="180" />
+              <div class="slider-limits"><span>120 Ω</span><span>Nom: 180 Ω</span><span>270 Ω</span></div>
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <label for="sliderRE">Emisor R<sub>E</sub></label>
+                <span class="slider-readout" id="valRE">10 Ω</span>
+              </div>
+              <input type="range" id="sliderRE" min="0" max="22" step="1" value="10" />
+              <div class="slider-limits"><span>0 Ω</span><span>Nom: 10 Ω (máx 14)</span><span>22 Ω</span></div>
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <label for="sliderHfe2">Ganancia h<sub>FE2/3</sub> (Salida)</label>
+                <span class="slider-readout" id="valHfe2">100</span>
+              </div>
+              <input type="range" id="sliderHfe2" min="40" max="200" step="10" value="100" />
+              <div class="slider-limits"><span>40</span><span>Nom: 100</span><span>200</span></div>
+            </div>
+
+            <div class="drawer-reset-card">
+              <span>Junturas fijas: V<sub>D</sub> = V<sub>BE</sub> = 0,70 V (V<sub>BB</sub> = 1,40 V), R<sub>L</sub> = 8 Ω, I<sub>Q,nom</sub> = 20 mA.</span>
+              <button id="btnResetDrawer" type="button">Restablecer nominales</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANNER DINÁMICO DE ALERTAS DE CORTE / SATURACIÓN -->
+      <div id="alertBanner" class="alert-banner" role="alert"></div>
+
+      <!-- ===================================================================
+           SECCIÓN 2: EVOLUCIÓN DINÁMICA DEL PUNTO Q (FONDO VERDE MENTA SUAVE)
+           =================================================================== -->
+      <section class="section-shell sec-2" aria-label="Sección 2: Evolución dinámica del punto Q">
+        <div class="section-header">
+          <div>
+            <h2>Sección 2 – Evolución Dinámica del Punto Q y Límites de Recorte</h2>
+            <p class="subtitle">Variá R<sub>2</sub>, h<sub>FE1</sub>, V<sub>CC</sub>, R<sub>1</sub>, R<sub>E</sub> o V<sub>in,pp</sub> desde la barra flotante para verificar la estabilidad del punto Q y la excursión instantánea q(t)</p>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--accent-nominal);"></span>Q nominal (borrador)</span>
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--accent-q);"></span>Q actual (CC)</span>
+            <span class="legend-item"><span class="swatch-line" style="background: var(--accent-swing); height: 4px;"></span>Excursión real</span>
+            <span class="legend-item"><span class="swatch-dot" style="background: var(--accent-qt);"></span>q(t) en vivo</span>
+          </div>
+        </div>
+
+        <!-- TELEMETRÍA DETALLADA -->
+        <div class="telemetry-strip">
+          <div class="tel-item">
+            <div class="tel-label">Punto Medio V<sub>PM</sub></div>
+            <div class="tel-value" id="telVm">5,93 V</div>
+            <div class="tel-sub" id="telVmErr">−1,2% vs V<sub>CC</sub>/2 (6,00 V)</div>
+          </div>
+          <div class="tel-item">
+            <div class="tel-label">Reposo Q<sub>1</sub> e I<sub>Q</sub></div>
+            <div class="tel-value" id="telIcq1">29,9 mA</div>
+            <div class="tel-sub" id="telVceq1">V<sub>CEQ1</sub> = 4,93 V · I<sub>Q</sub> = 20,0 mA</div>
+          </div>
+          <div class="tel-item">
+            <div class="tel-label">Excursión V<sub>L</sub> (+ / −)</div>
+            <div class="tel-value" id="telVpOut">+3,99 / −3,99 V</div>
+            <div class="tel-sub" id="telLimOut">Lím: +4,38 / −4,43 V</div>
+          </div>
+          <div class="tel-item">
+            <div class="tel-label">Corriente Pico I<sub>p</sub> y A<sub>v</sub></div>
+            <div class="tel-value" id="telIpOut">499 mA</div>
+            <div class="tel-sub" id="telGain">|A<sub>v</sub>| = 11,91 V/V (21,5 dB)</div>
+          </div>
+          <div class="tel-item">
+            <div class="tel-label">Potencia P<sub>L</sub> y Rendimiento</div>
+            <div class="tel-value" id="telPower">1,00 W</div>
+            <div class="tel-sub" id="telEta">η<sub>sal</sub> = 52,3% · η<sub>glob</sub> = 44,0%</div>
+          </div>
+        </div>
+
+        <div class="charts-grid">
+          <article class="chart-card">
+            <div class="card-head">
+              <div>
+                <h3>Q<sub>1</sub> Dinámico — 2N2222A</h3>
+                <div class="role">Desplazamiento del punto Q y excursión Clase A</div>
+              </div>
+              <div class="card-tools">
+                <span class="chip" id="chipDynQ1">Q1: 4,93 V · 29,9 mA</span>
+                <button class="mini accent" type="button" data-cpng="dynQ1" title="Descargar captura PNG 2× (gráfico + datos)">PNG</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvasDynQ1"></canvas>
+            </div>
+            <div class="eq-box" id="infoDynQ1"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="card-head">
+              <div>
+                <h3>Q<sub>2</sub> Dinámico — BD139 (NPN)</h3>
+                <div class="role">Conducción suave Clase AB (semiciclo + en carga)</div>
+              </div>
+              <div class="card-tools">
+                <span class="chip" id="chipDynQ2">Q2: 6,07 V · 20,0 mA</span>
+                <button class="mini accent" type="button" data-cpng="dynQ2" title="Descargar captura PNG 2× (gráfico + datos)">PNG</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvasDynQ2"></canvas>
+            </div>
+            <div class="eq-box" id="infoDynQ2"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="card-head">
+              <div>
+                <h3>Q<sub>3</sub> Dinámico — BD140 (PNP)</h3>
+                <div class="role">Conducción suave Clase AB (semiciclo − en carga)</div>
+              </div>
+              <div class="card-tools">
+                <span class="chip" id="chipDynQ3">Q3: 5,93 V · 20,0 mA</span>
+                <button class="mini accent" type="button" data-cpng="dynQ3" title="Descargar captura PNG 2× (gráfico + datos)">PNG</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvasDynQ3"></canvas>
+            </div>
+            <div class="eq-box" id="infoDynQ3"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           SECCIÓN 3: FORMAS DE ONDA TEMPORALES SINCRONIZADAS (FONDO ARENA)
+           =================================================================== -->
+      <section class="section-shell sec-3" aria-label="Sección 3: Formas de onda temporales sincronizadas">
+        <div class="section-header">
+          <div>
+            <h2>Sección 3 – Formas de Onda Temporales Sincronizadas (f = 1 kHz, 2 ciclos: 0 a 2,0 ms)</h2>
+            <p class="subtitle">Ejes temporales alineados y cursores sincronizados con q(t) · Inversión de fase 180° entre v<sub>in</sub>(t) y v<sub>L</sub>(t)</p>
+          </div>
+          <span class="chip">T = 1,00 ms · f<sub>L1</sub> = 20 Hz · f<sub>L2</sub> = 6,2 Hz</span>
+        </div>
+
+        <div class="wave-stack">
+          <!-- GRÁFICO 3A: TENSIONES -->
+          <article class="wave-card">
+            <div class="card-head">
+              <div>
+                <h3>Gráfico 3A — Tensiones en el Tiempo: v<sub>L</sub>(t), v<sub>PM</sub>(t) y v<sub>in</sub>(t)</h3>
+                <div class="role">Tensión sobre el parlante de 8 Ω (en rojo si hay recorte) con límites físicos +V<sub>clip</sub> / −V<sub>clip</sub></div>
+              </div>
+              <div class="card-tools">
+                <div class="wave-controls">
+                  <label class="chk-label">
+                    <input type="checkbox" id="chkVl" checked />
+                    <span class="swatch-line" style="background: var(--wave-vl);"></span>
+                    v<sub>L</sub>(t) – Parlante 8 Ω
+                  </label>
+                  <label class="chk-label">
+                    <input type="checkbox" id="chkVm" checked />
+                    <span class="swatch-dashed" style="border-color: var(--wave-vm);"></span>
+                    v<sub>PM</sub>(t) – Punto Medio
+                  </label>
+                  <label class="chk-label">
+                    <input type="checkbox" id="chkVin" checked />
+                    <span class="swatch-line" style="background: var(--wave-vin);"></span>
+                    v<sub>in</sub>(t) × 5 (desfase 180°)
+                  </label>
+                </div>
+                <button class="mini accent" type="button" data-cpng="waveV" title="Descargar captura PNG 2× (gráfico + datos)">PNG</button>
+              </div>
+            </div>
+
+            <div class="wave-canvas-wrap">
+              <canvas id="canvasWaveV"></canvas>
+            </div>
+
+            <div class="live-strip">
+              <div class="live-cell">
+                <span>Tiempo t</span>
+                <span id="liveTV">0,000 ms (0°)</span>
+              </div>
+              <div class="live-cell">
+                <span style="color: var(--wave-vl);">v<sub>L</sub>(t) Parlante</span>
+                <span id="liveVl">0,00 V</span>
+              </div>
+              <div class="live-cell">
+                <span style="color: var(--wave-vm);">v<sub>PM</sub>(t) Punto Medio</span>
+                <span id="liveVm">5,93 V</span>
+              </div>
+              <div class="live-cell">
+                <span style="color: var(--wave-vin);">v<sub>in</sub>(t) Entrada</span>
+                <span id="liveVin">0,00 V</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- GRÁFICO 3B: CORRIENTES -->
+          <article class="wave-card">
+            <div class="card-head">
+              <div>
+                <h3>Gráfico 3B — Corrientes de Salida y Excitador: i<sub>Q2</sub>(t), i<sub>Q3</sub>(t) e i<sub>C1</sub>(t)</h3>
+                <div class="role">Conducción complementaria Clase AB (I<sub>Q</sub> = 20 mA) con sombreado de solapamiento en el cruce por cero</div>
+              </div>
+              <div class="card-tools">
+                <div class="wave-controls">
+                  <label class="chk-label">
+                    <input type="checkbox" id="chkIq2" checked />
+                    <span class="swatch-line" style="background: var(--wave-iq2);"></span>
+                    i<sub>Q2</sub>(t) – BD139
+                  </label>
+                  <label class="chk-label">
+                    <input type="checkbox" id="chkIq3" checked />
+                    <span class="swatch-line" style="background: var(--wave-iq3);"></span>
+                    i<sub>Q3</sub>(t) – BD140
+                  </label>
+                  <label class="chk-label">
+                    <input type="checkbox" id="chkIc1" />
+                    <span class="swatch-line" style="background: var(--wave-ic1);"></span>
+                    i<sub>C1</sub>(t) × 5 – 2N2222A
+                  </label>
+                </div>
+                <button class="mini accent" type="button" data-cpng="waveI" title="Descargar captura PNG 2× (gráfico + datos)">PNG</button>
+              </div>
+            </div>
+
+            <div class="wave-canvas-wrap compact">
+              <canvas id="canvasWaveI"></canvas>
+            </div>
+
+            <div class="live-strip">
+              <div class="live-cell">
+                <span>Tiempo t</span>
+                <span id="liveTI">0,000 ms (0°)</span>
+              </div>
+              <div class="live-cell">
+                <span style="color: var(--wave-iq2);">i<sub>Q2</sub>(t) BD139 (NPN)</span>
+                <span id="liveIq2">20,0 mA</span>
+              </div>
+              <div class="live-cell">
+                <span style="color: var(--wave-iq3);">i<sub>Q3</sub>(t) BD140 (PNP)</span>
+                <span id="liveIq3">20,0 mA</span>
+              </div>
+              <div class="live-cell">
+                <span style="color: var(--wave-ic1);">i<sub>L</sub>(t) / i<sub>C1</sub>(t)</span>
+                <span id="liveIl">0,0 mA / 29,9 mA</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Trabajo Práctico – Amplificador de Audio Clase AB · Electrónica Analógica 1 (UNSJ Bioingeniería) · 2N2222A / BD139 / BD140 / 1N4007 · Valores unificados según borrador
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       PARÁMETROS FIJOS Y NOMINALES — RECALCULADOS 100% DESDE "borrador tp_2.pdf"
+       ========================================================================= */
+    const CIRCUIT = {
+      RL: 8.0,          // Parlante (Ohm)
+      VD: 0.70,         // Caída en junturas PN y diodos 1N4007 (sin rd) (V)
+      VBB: 1.40,        // 2 * VD (V)
+      VT: 0.026,        // Tensión térmica a 25 °C (V)
+      VCE1sat: 0.20,    // Tensión de saturación mínima Q1 (V)
+      VCE1zone: 0.30,   // Zona visual de saturación Q1 (V)
+      VCE23zone: 0.50,  // Zona visual de saturación Q2/Q3 (V)
+      PDmaxQ1: 0.625,   // Disipación máxima 2N2222A / PN2222A TO-92 (W)
+      PDmaxQ23: 1.25    // Disipación máxima BD139 / BD140 al aire libre (W)
+    };
+
+    // Valores nominales EXACTOS del borrador tp_2.pdf
+    const NOMINAL = {
+      Vcc: 12.0,
+      R1: 180,
+      RE: 10,
+      R2k: 33.0,
+      beta1: 200,
+      hFE2: 100,
+      VinPP: 0.67,      // Con modelo híbrido exacto da 1,00 W (borrador con Av2=0,87: 0,664 Vpp)
+      VPM: 5.95,
+      IQ_mA: 20.0,
+      Q1: { v: 4.95, i: 30.0, pd_mW: 148.5, rdc: 190.0, rca: 161.0, vCutDC: 10.60, iSatDC: 55.79, vCutAC: 9.78, iSatAC: 60.75 },
+      Q2: { v: 6.05, i: 20.0, iSatAC: 776.25, vCutAC: 6.21 },
+      Q3: { v: 5.95, i: 20.0, iSatAC: 763.75, vCutAC: 6.11 }
+    };
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    const state = {
+      dark: false,      // Modo Claro (Informe Word) por defecto
+      R2k: NOMINAL.R2k,
+      beta1: NOMINAL.beta1,
+      Vcc: NOMINAL.Vcc,
+      VinPP: NOMINAL.VinPP,
+      R1: NOMINAL.R1,
+      RE: NOMINAL.RE,
+      hFE2: NOMINAL.hFE2,
+      animating: true,
+      speed: 1.0,
+      phaseRad: 0,
+      lastTime: 0,
+      layers: {
+        cc: true,
+        ca: true,
+        exc: true,
+        pd: true,
+        sat: true,
+        labels: true
+      },
+      showVl: true,
+      showVm: true,
+      showVin: true,
+      showIq2: true,
+      showIq3: true,
+      showIc1: false
+    };
+
+    // Vistas independientes de zoom/paneo para los 3 gráficos SVG de la Sección 1
+    const zoomViews = {
+      statQ1: { baseX: [0, 12], baseY: [0, 75], xMin: 0, xMax: 12, yMin: 0, yMax: 75, zoom: 1, dragging: false, lastPx: 0, lastPy: 0, plot: null },
+      statQ2: { baseX: [0, 12.5], baseY: [0, 820], xMin: 0, xMax: 12.5, yMin: 0, yMax: 820, zoom: 1, dragging: false, lastPx: 0, lastPy: 0, plot: null },
+      statQ3: { baseX: [0, 12.5], baseY: [0, 820], xMin: 0, xMax: 12.5, yMin: 0, yMax: 820, zoom: 1, dragging: false, lastPx: 0, lastPy: 0, plot: null }
+    };
+
+    const svgs = {
+      statQ1: document.getElementById("svgStatQ1"),
+      statQ2: document.getElementById("svgStatQ2"),
+      statQ3: document.getElementById("svgStatQ3")
+    };
+
+    const canvases = {
+      dynQ1: document.getElementById("canvasDynQ1"),
+      dynQ2: document.getElementById("canvasDynQ2"),
+      dynQ3: document.getElementById("canvasDynQ3"),
+      waveV: document.getElementById("canvasWaveV"),
+      waveI: document.getElementById("canvasWaveI")
+    };
+
+    const hoverState = {
+      statQ1: { active: false, px: 0, py: 0 },
+      statQ2: { active: false, px: 0, py: 0 },
+      statQ3: { active: false, px: 0, py: 0 },
+      dynQ1: { active: false, px: 0, py: 0 },
+      dynQ2: { active: false, px: 0, py: 0 },
+      dynQ3: { active: false, px: 0, py: 0 },
+      waveV: { active: false, px: 0, py: 0 },
+      waveI: { active: false, px: 0, py: 0 }
+    };
+
+    const ui = {
+      sliderR2: document.getElementById("sliderR2"),
+      sliderBeta1: document.getElementById("sliderBeta1"),
+      sliderVcc: document.getElementById("sliderVcc"),
+      sliderVin: document.getElementById("sliderVin"),
+      sliderR1: document.getElementById("sliderR1"),
+      sliderRE: document.getElementById("sliderRE"),
+      sliderHfe2: document.getElementById("sliderHfe2"),
+      sliderPhase: document.getElementById("sliderPhase"),
+      selectSpeed: document.getElementById("selectSpeed"),
+      valR2: document.getElementById("valR2"),
+      valBeta1: document.getElementById("valBeta1"),
+      valVcc: document.getElementById("valVcc"),
+      valVin: document.getElementById("valVin"),
+      valR1: document.getElementById("valR1"),
+      valRE: document.getElementById("valRE"),
+      valHfe2: document.getElementById("valHfe2"),
+      valPhase: document.getElementById("valPhase"),
+      btnToggleAnim: document.getElementById("btnToggleAnim"),
+      btnResetHeader: document.getElementById("btnResetHeader"),
+      btnResetDrawer: document.getElementById("btnResetDrawer"),
+      btnTheme: document.getElementById("btnTheme"),
+      btnParamsToggle: document.getElementById("btnParamsToggle"),
+      paramsDrawer: document.getElementById("paramsDrawer"),
+      alertBanner: document.getElementById("alertBanner"),
+      stickyStatus: document.getElementById("stickyStatus"),
+      qmVm: document.getElementById("qmVm"),
+      qmPl: document.getElementById("qmPl"),
+      qmVl: document.getElementById("qmVl"),
+      telVm: document.getElementById("telVm"),
+      telVmErr: document.getElementById("telVmErr"),
+      telIcq1: document.getElementById("telIcq1"),
+      telVceq1: document.getElementById("telVceq1"),
+      telVpOut: document.getElementById("telVpOut"),
+      telLimOut: document.getElementById("telLimOut"),
+      telIpOut: document.getElementById("telIpOut"),
+      telGain: document.getElementById("telGain"),
+      telPower: document.getElementById("telPower"),
+      telEta: document.getElementById("telEta"),
+      chipDynQ1: document.getElementById("chipDynQ1"),
+      chipDynQ2: document.getElementById("chipDynQ2"),
+      chipDynQ3: document.getElementById("chipDynQ3"),
+      infoDynQ1: document.getElementById("infoDynQ1"),
+      infoDynQ2: document.getElementById("infoDynQ2"),
+      infoDynQ3: document.getElementById("infoDynQ3"),
+      liveTV: document.getElementById("liveTV"),
+      liveTI: document.getElementById("liveTI"),
+      liveVin: document.getElementById("liveVin"),
+      liveVm: document.getElementById("liveVm"),
+      liveVl: document.getElementById("liveVl"),
+      liveIq2: document.getElementById("liveIq2"),
+      liveIq3: document.getElementById("liveIq3"),
+      liveIl: document.getElementById("liveIl")
+    };
+
+    /* =========================================================================
+       UTILIDADES
+       ========================================================================= */
+    function fmt(num, dec = 2) {
+      return Number(num).toFixed(dec).replace(".", ",");
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function niceStep(span, targetTicks = 6) {
+      if (span <= 0) return 1;
+      const raw = span / targetTicks;
+      const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const norm = raw / mag;
+      if (norm <= 1.25) return 1 * mag;
+      if (norm <= 2.5) return 2 * mag;
+      if (norm <= 5.5) return 5 * mag;
+      return 10 * mag;
+    }
+
+    function tickDecimals(step) {
+      if (step >= 1) return 0;
+      if (step >= 0.1) return 1;
+      return 2;
+    }
+
+    function svgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      if (text !== null) el.textContent = text;
+      return el;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function getColors() {
+      const s = getComputedStyle(document.body);
+      const isDark = document.body.classList.contains("dark");
+      return {
+        isDark,
+        bg: s.getPropertyValue("--canvas-bg").trim(),
+        subcard: s.getPropertyValue("--bg-subcard").trim(),
+        border: s.getPropertyValue("--border").trim(),
+        plotBg: s.getPropertyValue("--plot-bg").trim(),
+        grid: s.getPropertyValue("--canvas-grid").trim(),
+        axis: s.getPropertyValue("--canvas-axis").trim(),
+        label: s.getPropertyValue("--canvas-label").trim(),
+        sublabel: s.getPropertyValue("--canvas-sublabel").trim(),
+        dc: s.getPropertyValue("--accent-dc").trim(),
+        ac: s.getPropertyValue("--accent-ac").trim(),
+        pd: s.getPropertyValue("--accent-pd").trim(),
+        pdQ: isDark ? "#475569" : "#94a3b8",
+        q: s.getPropertyValue("--accent-q").trim(),
+        qFill: isDark ? "#0f172a" : "#ffffff",
+        swing: s.getPropertyValue("--accent-swing").trim(),
+        qt: s.getPropertyValue("--accent-qt").trim(),
+        clip: s.getPropertyValue("--accent-clip").trim(),
+        nominal: s.getPropertyValue("--accent-nominal").trim(),
+        satFill: isDark ? "rgba(244, 63, 94, 0.16)" : "rgba(225, 29, 72, 0.09)",
+        satStroke: isDark ? "#fb7185" : "#e11d48",
+        waveVl: s.getPropertyValue("--wave-vl").trim(),
+        waveVm: s.getPropertyValue("--wave-vm").trim(),
+        waveVin: s.getPropertyValue("--wave-vin").trim(),
+        waveIq2: s.getPropertyValue("--wave-iq2").trim(),
+        waveIq3: s.getPropertyValue("--wave-iq3").trim(),
+        waveIc1: s.getPropertyValue("--wave-ic1").trim(),
+        waveLimit: s.getPropertyValue("--wave-limit").trim(),
+        labelBg: isDark ? "rgba(15, 23, 42, 0.92)" : "rgba(255, 255, 255, 0.94)",
+        badgeBorder: isDark ? "#334155" : "#cbd5e1",
+        hoverBg: isDark ? "#f1f5f9" : "#0f172a",
+        hoverText: isDark ? "#0f172a" : "#ffffff",
+        hoverLine: isDark ? "rgba(241, 245, 249, 0.60)" : "rgba(15, 23, 42, 0.50)",
+        overlapBg: isDark ? "rgba(192, 132, 252, 0.14)" : "rgba(147, 51, 234, 0.08)"
+      };
+    }
+
+    function setupCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(10, Math.floor(rect.width));
+      const h = Math.max(10, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    /* =========================================================================
+       MODELO FÍSICO CONSISTENTE CON EL BORRADOR (SECCIONES 2 Y 3)
+       ========================================================================= */
+    function computeOperatingState(p) {
+      const R2 = p.R2k * 1000;
+      const RDC1 = p.R1 + p.RE;
+      const vDcMaxQ1 = Math.max(0.5, p.Vcc - CIRCUIT.VBB);
+      const ic1SatDC = Math.max(0.001, (vDcMaxQ1 - CIRCUIT.VCE1sat) / RDC1);
+
+      // Lazo cerrado de CC con VBE1 = VBE2 = 0,70 V:
+      // ICQ1 = (Vcc - 0,70 - 0,70) / (R1 + RE + R2 / hFE1)
+      const ic1Raw = (p.Vcc - CIRCUIT.VD - CIRCUIT.VD) / (RDC1 + R2 / p.beta1);
+      const q1SaturatedDC = ic1Raw >= ic1SatDC;
+      const ic1A = clamp(ic1Raw, 0.0005, ic1SatDC);
+
+      // VPM = Vcc - ICQ1 * R1 - VBE2
+      const vmRaw = p.Vcc - ic1A * p.R1 - CIRCUIT.VD;
+      const vm = clamp(vmRaw, 0.4, p.Vcc - 0.4);
+
+      // VCEQ1 = (VPM - VEB3) - ICQ1 * RE
+      const vce1 = clamp((vm - CIRCUIT.VD) - ic1A * p.RE, CIRCUIT.VCE1sat, vDcMaxQ1);
+      const vce2 = Math.max(0.1, p.Vcc - vm);
+      const vec3 = Math.max(0.1, vm);
+
+      // IQ nominal = 20 mA (a ICQ1 = 30 mA), escalada suavemente con la corriente en D1/D2
+      const iqA = Math.max(0.002, 0.020 * (ic1A / 0.030));
+
+      // Modelo híbrido de señal débil del borrador (VT = 26 mV)
+      const hie1 = (p.beta1 * CIRCUIT.VT) / ic1A;
+      const hie2 = (p.hFE2 * CIRCUIT.VT) / iqA;
+      const Zin2 = hie2 + (p.hFE2 + 1) * CIRCUIT.RL;
+      const Av2 = ((p.hFE2 + 1) * CIRCUIT.RL) / Zin2;
+      const RC1ac = (p.R1 * Zin2) / (p.R1 + Zin2);
+      const RAC1 = RC1ac + p.RE;
+      const ZinQ1 = hie1 + (p.beta1 + 1) * p.RE;
+      const Av1 = (p.beta1 * RC1ac) / ZinQ1;
+      const AvMag = Av1 * Av2;
+      const AvDb = 20 * Math.log10(Math.max(AvMag, 0.001));
+
+      // Límites físicos exactos de recorte en el punto medio VPM:
+      // 1) Pico positivo: corte de Q1 (iR1 = iB2) o saturación de Q2
+      const vPM_max_q1cut = ((p.Vcc - CIRCUIT.VD) * CIRCUIT.RL * p.hFE2 + p.R1 * vm) / (CIRCUIT.RL * p.hFE2 + p.R1);
+      const vMmax = clamp(Math.min(vPM_max_q1cut, p.Vcc - 0.35), vm, p.Vcc - 0.2);
+
+      // 2) Pico negativo: saturación de Q1 (vCE1 = 0,20 V) o saturación de Q3
+      const denomSat = 1 + p.RE / p.R1 + p.RE / (CIRCUIT.RL * p.hFE2);
+      const numSat = CIRCUIT.VCE1sat + CIRCUIT.VD + p.RE * (p.Vcc - CIRCUIT.VD) / p.R1 + p.RE * vm / (CIRCUIT.RL * p.hFE2);
+      const vPM_min_q1sat = numSat / denomSat;
+      const vMmin = clamp(Math.max(vPM_min_q1sat, 0.35), 0.2, vm);
+
+      const vLmax = Math.max(0, vMmax - vm);
+      const vLmin = -Math.max(0, vm - vMmin);
+
+      const vpIn = p.VinPP / 2;
+      const vpTarget = vpIn * AvMag;
+
+      const vpPosReal = Math.min(vpTarget, vLmax);
+      const vpNegReal = Math.min(vpTarget, Math.abs(vLmin));
+      const ipOutMaxmA = (Math.max(vpPosReal, vpNegReal) / CIRCUIT.RL) * 1000;
+
+      const clipPos = vpTarget > vLmax + 0.04;
+      const clipNeg = vpTarget > Math.abs(vLmin) + 0.04;
+      const isClipping = q1SaturatedDC || clipPos || clipNeg;
+
+      // Potencia RMS en carga y potencia DC de fuente (integración numérica 1 ciclo)
+      const N = 180;
+      let sumVlSq = 0;
+      let sumIq2 = 0;
+      for (let k = 0; k < N; k++) {
+        const th = (2 * Math.PI * k) / N;
+        const vMclip = clamp(vm - vpTarget * Math.sin(th), vMmin, vMmax);
+        const vL = vMclip - vm;
+        const iL = vL / CIRCUIT.RL;
+        const iQ2 = (iL + Math.sqrt(iL * iL + 4 * iqA * iqA)) / 2;
+        sumVlSq += vL * vL;
+        sumIq2 += iQ2;
+      }
+      const vLrms = Math.sqrt(sumVlSq / N);
+      const powerLoad = (vLrms * vLrms) / CIRCUIT.RL;
+      const idcSal = sumIq2 / N;
+      const pDcSal = p.Vcc * idcSal;
+      const pDcExc = p.Vcc * ic1A;
+      const pDcTot = pDcSal + pDcExc;
+      const etaSal = pDcSal > 0 ? (powerLoad / pDcSal) * 100 : 0;
+      const etaGlob = pDcTot > 0 ? (powerLoad / pDcTot) * 100 : 0;
+
+      const vccHalf = p.Vcc / 2;
+      const devV = vm - vccHalf;
+      const devPct = (devV / vccHalf) * 100;
+
+      return {
+        ...p, RDC1, vDcMaxQ1, ic1A, ic1mA: ic1A * 1000, vce1,
+        pdQ1mW: vce1 * ic1A * 1000,
+        vm, vccHalf, devV, devPct,
+        iqA, iqmA: iqA * 1000, vce2, vec3,
+        hie1, hie2, Zin2, Av2, RC1ac, RAC1, ZinQ1, Av1, AvMag, AvDb,
+        vMmax, vMmin, vLmax, vLmin,
+        vpIn, vpTarget, vpPosReal, vpNegReal, ipOutMaxmA,
+        vLrms, powerLoad, pDcSal, pDcExc, pDcTot, etaSal, etaGlob,
+        q1SaturatedDC, clipPos, clipNeg, isClipping
+      };
+    }
+
+    /** Evalúa el instante theta (rad) con inversión de fase 180° y gran señal real en Q1 */
+    function evalInstantaneous(op, theta) {
+      const vIn = op.vpIn * Math.sin(theta);
+      // Inversión de fase 180°: cuando vIn sube (+), vPM y vL bajan (−)
+      const vM = clamp(op.vm - op.vpTarget * Math.sin(theta), op.vMmin, op.vMmax);
+      const vL = vM - op.vm;
+      const iL = vL / CIRCUIT.RL;
+
+      // Conducción suave Clase AB: iQ2 - iQ3 = iL y iQ2 * iQ3 = IQ^2
+      const rad = Math.sqrt(iL * iL + 4 * op.iqA * op.iqA);
+      const iQ2A = (iL + rad) / 2;
+      const iQ3A = (-iL + rad) / 2;
+
+      const vCE2 = clamp(op.vce2 - vL, 0.05, op.Vcc);
+      const vEC3 = clamp(op.vec3 + vL, 0.05, op.Vcc);
+
+      // Gran señal en Q1 consistente con R1, RE, VBB y corriente de base de Q2/Q3
+      let vC1, vB2, iR1, iB, iC1A;
+      if (vL >= 0) {
+        vB2 = vM + CIRCUIT.VD;
+        vC1 = vB2 - CIRCUIT.VBB;
+        iR1 = (op.Vcc - vB2) / op.R1;
+        iB = (iQ2A - op.iqA) / op.hFE2;
+        iC1A = Math.max(0, iR1 - iB);
+      } else {
+        vC1 = vM - CIRCUIT.VD;
+        vB2 = vC1 + CIRCUIT.VBB;
+        iR1 = (op.Vcc - vB2) / op.R1;
+        iB = (iQ3A - op.iqA) / op.hFE2;
+        iC1A = Math.max(0, iR1 + iB);
+      }
+      const vCE1 = clamp(vC1 - iC1A * op.RE, CIRCUIT.VCE1sat, op.vDcMaxQ1);
+
+      return {
+        vIn, vM, vL, iL, iLmA: iL * 1000,
+        q1: { v: vCE1, i: iC1A * 1000 },
+        q2: { v: vCE2, i: iQ2A * 1000 },
+        q3: { v: vEC3, i: iQ3A * 1000 }
+      };
+    }
+
+    /* =========================================================================
+       SECCIÓN 1: RENDERIZADOR VECTORIAL SVG (Q1, Q2, Q3 NOMINALES DEL BORRADOR)
+       ========================================================================= */
+    function renderStaticSVG(key) {
+      const svg = svgs[key];
+      const zv = zoomViews[key];
+      const c = getColors();
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      const W = 640, H = 440;
+      const m = { top: 54, right: 24, bottom: 52, left: 64 };
+      const pw = W - m.left - m.right;
+      const ph = H - m.top - m.bottom;
+
+      const xSpan = zv.xMax - zv.xMin;
+      const ySpan = zv.yMax - zv.yMin;
+      const sx = (v) => m.left + ((v - zv.xMin) / xSpan) * pw;
+      const sy = (i) => m.top + ph - ((i - zv.yMin) / ySpan) * ph;
+      const fromX = (px) => zv.xMin + ((px - m.left) / pw) * xSpan;
+      const fromY = (py) => zv.yMin + ((m.top + ph - py) / ph) * ySpan;
+      zv.plot = { m, pw, ph, sx, sy, fromX, fromY, W, H };
+
+      const isQ1 = key === "statQ1";
+      const isQ2 = key === "statQ2";
+      const xTitle = isQ1 ? "VCE1 (V)" : (isQ2 ? "VCE2 (V)" : "VEC3 (V)");
+      const yTitle = isQ1 ? "IC1 (mA)" : (isQ2 ? "IC2 (mA)" : "|IC3| (mA)");
+      const modeTitle = (state.layers.cc && !state.layers.ca)
+        ? "Recta de Carga Estática (CC)"
+        : ((!state.layers.cc && state.layers.ca) ? "Recta de Carga Dinámica (CA)" : "Rectas de Carga CC y CA");
+      const titleMain = isQ1
+        ? `${modeTitle} — Q1 (2N2222A)`
+        : (isQ2 ? `${modeTitle} — Q2 (BD139 · NPN)` : `${modeTitle} — Q3 (BD140 · PNP)`);
+      const titleSub = isQ1
+        ? "Vcc = 12 V · VBB = 1,40 V · R1 = 180 Ω · RE = 10 Ω · rca1 = 161 Ω · PDmax = 625 mW"
+        : (isQ2
+          ? "Vcc = 12 V · VPM = 5,95 V · RL = 8 Ω · IQ = 20 mA · PDmax = 1,25 W (sin disip.)"
+          : "Vcc = 12 V · VPM = 5,95 V · RL = 8 Ω · IQ = 20 mA · PDmax = 1,25 W (sin disip.)");
+
+      // Fondo y recuadro de área de trazado
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: W, height: H, fill: c.bg, rx: 10 }));
+      svg.appendChild(svgEl("rect", { x: m.left, y: m.top, width: pw, height: ph, fill: c.plotBg, stroke: c.grid, "stroke-width": 1 }));
+
+      const defs = svgEl("defs");
+      const clipId = "clip_" + key;
+      const cp = svgEl("clipPath", { id: clipId });
+      cp.appendChild(svgEl("rect", { x: m.left, y: m.top, width: pw, height: ph }));
+      defs.appendChild(cp);
+      svg.appendChild(defs);
+
+      // Títulos integrados (quedan perfectos al exportar a Word)
+      svg.appendChild(svgEl("text", {
+        x: m.left, y: 22, fill: c.label, "font-size": 13.5, "font-weight": 700, "font-family": "Inter, system-ui, sans-serif"
+      }, titleMain));
+      svg.appendChild(svgEl("text", {
+        x: m.left, y: 40, fill: c.sublabel, "font-size": 10.2, "font-family": "JetBrains Mono, monospace"
+      }, titleSub));
+
+      // Grilla y ticks X
+      const xStep = niceStep(xSpan, 6);
+      const xDec = tickDecimals(xStep);
+      const xStart = Math.ceil((zv.xMin - 1e-9) / xStep) * xStep;
+      for (let x = xStart; x <= zv.xMax + 1e-9; x += xStep) {
+        const px = sx(x);
+        if (px < m.left - 0.5 || px > m.left + pw + 0.5) continue;
+        svg.appendChild(svgEl("line", { x1: px, y1: m.top, x2: px, y2: m.top + ph, stroke: c.grid, "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", {
+          x: px, y: m.top + ph + 17, fill: c.sublabel, "font-size": 10.5, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace"
+        }, xDec === 0 ? String(Math.round(x)) : fmt(x, xDec)));
+      }
+
+      // Grilla y ticks Y
+      const yStep = niceStep(ySpan, 5);
+      const yDec = tickDecimals(yStep);
+      const yStart = Math.ceil((zv.yMin - 1e-9) / yStep) * yStep;
+      for (let y = yStart; y <= zv.yMax + 1e-9; y += yStep) {
+        const py = sy(y);
+        if (py < m.top - 0.5 || py > m.top + ph + 0.5) continue;
+        svg.appendChild(svgEl("line", { x1: m.left, y1: py, x2: m.left + pw, y2: py, stroke: c.grid, "stroke-width": 1 }));
+        svg.appendChild(svgEl("text", {
+          x: m.left - 8, y: py + 3.5, fill: c.sublabel, "font-size": 10.5, "text-anchor": "end", "font-family": "JetBrains Mono, monospace"
+        }, yDec === 0 ? String(Math.round(y)) : fmt(y, yDec)));
+      }
+
+      // Ejes principales
+      svg.appendChild(svgEl("line", { x1: m.left, y1: m.top + ph, x2: m.left + pw, y2: m.top + ph, stroke: c.axis, "stroke-width": 1.6 }));
+      svg.appendChild(svgEl("line", { x1: m.left, y1: m.top, x2: m.left, y2: m.top + ph, stroke: c.axis, "stroke-width": 1.6 }));
+
+      // Títulos de ejes
+      svg.appendChild(svgEl("text", {
+        x: m.left + pw / 2, y: H - 10, fill: c.label, "font-size": 11.5, "font-weight": 700, "text-anchor": "middle", "font-family": "Inter, system-ui, sans-serif"
+      }, xTitle));
+      svg.appendChild(svgEl("text", {
+        x: 16, y: m.top + ph / 2, fill: c.label, "font-size": 11.5, "font-weight": 700, "text-anchor": "middle",
+        transform: `rotate(-90 16 ${m.top + ph / 2})`, "font-family": "Inter, system-ui, sans-serif"
+      }, yTitle));
+
+      // Grupo recortado
+      const g = svgEl("g", { "clip-path": `url(#${clipId})` });
+      svg.appendChild(g);
+
+      // 1. Zona de saturación
+      if (state.layers.sat) {
+        const vSatZone = isQ1 ? CIRCUIT.VCE1zone : CIRCUIT.VCE23zone;
+        const x0 = sx(0);
+        const xSat = sx(vSatZone);
+        if (xSat > m.left) {
+          g.appendChild(svgEl("rect", { x: x0, y: m.top, width: Math.max(0, xSat - x0), height: ph, fill: c.satFill }));
+          g.appendChild(svgEl("line", { x1: xSat, y1: m.top, x2: xSat, y2: m.top + ph, stroke: c.satStroke, "stroke-width": 1.2, "stroke-dasharray": "4,3", opacity: 0.8 }));
+          if (state.layers.labels) {
+            g.appendChild(svgEl("text", { x: xSat + 4, y: m.top + 14, fill: c.satStroke, "font-size": 9.8, "font-weight": 700, "font-family": "JetBrains Mono, monospace" }, "Sat."));
+          }
+        }
+      }
+
+      // 2. Hipérbola PDmax y curva punteada de disipación en reposo PDQ
+      if (state.layers.pd) {
+        const pdMaxW = isQ1 ? CIRCUIT.PDmaxQ1 : CIRCUIT.PDmaxQ23;
+        const pdQW = isQ1 ? 0.1485 : 0.12;
+        const vStart = Math.max(0.08, zv.xMin);
+
+        // Curva tenue PDQ
+        let dQ = "";
+        for (let s = 0; s <= 140; s++) {
+          const v = vStart + ((zv.xMax - vStart) * s) / 140;
+          const icMa = (pdQW / v) * 1000;
+          if (icMa <= zv.yMax * 1.35) {
+            dQ += (dQ === "" ? "M" : "L") + `${sx(v).toFixed(1)},${sy(icMa).toFixed(1)} `;
+          }
+        }
+        if (dQ) {
+          g.appendChild(svgEl("path", { d: dQ, fill: "none", stroke: c.pdQ, "stroke-width": 1.1, "stroke-dasharray": "2,4", opacity: 0.75 }));
+        }
+
+        // Hipérbola PDmax
+        let dMax = "";
+        for (let s = 0; s <= 180; s++) {
+          const v = vStart + ((zv.xMax - vStart) * s) / 180;
+          const icMa = (pdMaxW / v) * 1000;
+          if (icMa <= zv.yMax * 1.35) {
+            dMax += (dMax === "" ? "M" : "L") + `${sx(v).toFixed(1)},${sy(icMa).toFixed(1)} `;
+          }
+        }
+        if (dMax) {
+          g.appendChild(svgEl("path", { d: dMax, fill: "none", stroke: c.pd, "stroke-width": 1.9, "stroke-dasharray": "6,4" }));
+        }
+
+        if (state.layers.labels) {
+          const vLab = isQ1 ? 9.6 : 8.5;
+          const iLab = (pdMaxW / vLab) * 1000;
+          const labTxt = isQ1 ? "PDmax = 625 mW" : "PDmax = 1,25 W";
+          g.appendChild(svgEl("text", {
+            x: sx(vLab), y: sy(iLab) - 7, fill: c.pd, "font-size": 10.2, "font-weight": 700, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace"
+          }, labTxt));
+        }
+      }
+
+      if (isQ1) {
+        // --- Q1 (2N2222A) ---
+        const q = NOMINAL.Q1;
+        // 3. Recta CC (azul)
+        if (state.layers.cc) {
+          g.appendChild(svgEl("line", { x1: sx(0), y1: sy(q.iSatDC), x2: sx(q.vCutDC), y2: sy(0), stroke: c.dc, "stroke-width": 2.3 }));
+          g.appendChild(svgEl("circle", { cx: sx(0), cy: sy(q.iSatDC), r: 3.6, fill: c.dc }));
+          g.appendChild(svgEl("circle", { cx: sx(q.vCutDC), cy: sy(0), r: 3.6, fill: c.dc }));
+          if (state.layers.labels) {
+            g.appendChild(svgEl("text", { x: sx(0.45), y: sy(q.iSatDC) + 13, fill: c.dc, "font-size": 10, "font-weight": 700, "font-family": "JetBrains Mono, monospace" }, "Sat. CC: 55,8 mA"));
+            g.appendChild(svgEl("text", { x: sx(q.vCutDC) + 4, y: sy(0) - 8, fill: c.dc, "font-size": 10, "font-weight": 700, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace" }, "10,6 V"));
+          }
+        }
+
+        // 4. Recta CA (naranja): pasa por Q1(4,95 V; 30 mA) con rca1 = 161,0 Ω
+        if (state.layers.ca) {
+          g.appendChild(svgEl("line", { x1: sx(0), y1: sy(q.iSatAC), x2: sx(q.vCutAC), y2: sy(0), stroke: c.ac, "stroke-width": 2.3 }));
+          g.appendChild(svgEl("circle", { cx: sx(0), cy: sy(q.iSatAC), r: 3.6, fill: c.ac }));
+          g.appendChild(svgEl("circle", { cx: sx(q.vCutAC), cy: sy(0), r: 3.6, fill: c.ac }));
+          if (state.layers.labels) {
+            g.appendChild(svgEl("text", { x: sx(0.45), y: sy(q.iSatAC) - 7, fill: c.ac, "font-size": 10, "font-weight": 700, "font-family": "JetBrains Mono, monospace" }, "Sat. CA: 60,8 mA"));
+            g.appendChild(svgEl("text", { x: sx(q.vCutAC) - 6, y: sy(0) - 21, fill: c.ac, "font-size": 10, "font-weight": 700, "text-anchor": "end", "font-family": "JetBrains Mono, monospace" }, "Corte CA: 9,78 V"));
+          }
+        }
+
+        // 5. Excursión nominal (1,00 W): Pico − (0,68 V; 56,9 mA) a Pico + (9,22 V; 2,5 mA)
+        if (state.layers.exc) {
+          const pNeg = { v: 0.68, i: 56.9 };
+          const pPos = { v: 9.22, i: 2.5 };
+          g.appendChild(svgEl("line", {
+            x1: sx(pNeg.v), y1: sy(pNeg.i), x2: sx(pPos.v), y2: sy(pPos.i),
+            stroke: c.swing, "stroke-width": 4.8, "stroke-linecap": "round", opacity: 0.92
+          }));
+          g.appendChild(svgEl("circle", { cx: sx(pNeg.v), cy: sy(pNeg.i), r: 4.3, fill: c.swing, stroke: c.bg, "stroke-width": 1.4 }));
+          g.appendChild(svgEl("circle", { cx: sx(pPos.v), cy: sy(pPos.i), r: 4.3, fill: c.swing, stroke: c.bg, "stroke-width": 1.4 }));
+          if (state.layers.labels) {
+            g.appendChild(svgEl("text", { x: sx(pNeg.v) + 10, y: sy(pNeg.i) - 3, fill: c.swing, "font-size": 9.8, "font-weight": 700, "font-family": "JetBrains Mono, monospace" }, "Pico − (0,68 V; 56,9 mA)"));
+            g.appendChild(svgEl("text", { x: sx(pPos.v) - 8, y: sy(pPos.i) - 10, fill: c.swing, "font-size": 9.8, "font-weight": 700, "text-anchor": "end", "font-family": "JetBrains Mono, monospace" }, "Pico + (9,22 V; 2,5 mA)"));
+          }
+        }
+
+        // 6. Punto Q1 (magenta) con guías y badge limpio
+        g.appendChild(svgEl("line", { x1: sx(q.v), y1: sy(q.i), x2: sx(q.v), y2: sy(0), stroke: c.q, "stroke-width": 1.2, "stroke-dasharray": "4,4", opacity: 0.72 }));
+        g.appendChild(svgEl("line", { x1: sx(0), y1: sy(q.i), x2: sx(q.v), y2: sy(q.i), stroke: c.q, "stroke-width": 1.2, "stroke-dasharray": "4,4", opacity: 0.72 }));
+        g.appendChild(svgEl("circle", { cx: sx(q.v), cy: sy(q.i), r: 5.8, fill: c.qFill, stroke: c.q, "stroke-width": 2.7 }));
+
+        const bx = sx(q.v) + 10;
+        const by = sy(q.i) - 24;
+        g.appendChild(svgEl("rect", { x: bx, y: by, width: 168, height: 22, rx: 5, fill: c.labelBg, stroke: c.badgeBorder, "stroke-width": 1 }));
+        g.appendChild(svgEl("text", { x: bx + 7, y: by + 15, fill: c.q, "font-size": 10.3, "font-weight": 700, "font-family": "JetBrains Mono, monospace" }, "Q1 (4,95 V ; 30,0 mA)"));
+      } else {
+        // --- Q2 (BD139) / Q3 (BD140) ---
+        const q = isQ2 ? NOMINAL.Q2 : NOMINAL.Q3;
+        const tag = isQ2 ? "Q2" : "Q3";
+
+        // 3. Recta CC vertical
+        if (state.layers.cc) {
+          g.appendChild(svgEl("line", { x1: sx(q.v), y1: sy(0), x2: sx(q.v), y2: sy(820), stroke: c.dc, "stroke-width": 2.2 }));
+          if (state.layers.labels) {
+            g.appendChild(svgEl("text", { x: sx(q.v) + 6, y: sy(775), fill: c.dc, "font-size": 10, "font-weight": 700, "font-family": "JetBrains Mono, monospace" }, `Recta CC (${fmt(q.v, 2)} V)`));
+          }
+        }
+
+        // 4. Recta CA (pendiente -1/8 Ohm + corte hasta 12 V)
+        if (state.layers.ca) {
+          g.appendChild(svgEl("polyline", {
+            points: `${sx(0)},${sy(q.iSatAC)} ${sx(q.vCutAC)},${sy(0)} ${sx(12.0)},${sy(0)}`,
+            fill: "none", stroke: c.ac, "stroke-width": 2.3
+          }));
+          g.appendChild(svgEl("circle", { cx: sx(0), cy: sy(q.iSatAC), r: 3.6, fill: c.ac }));
+          g.appendChild(svgEl("circle", { cx: sx(q.vCutAC), cy: sy(0), r: 3.6, fill: c.ac }));
+          if (state.layers.labels) {
+            g.appendChild(svgEl("text", { x: sx(0.55), y: sy(q.iSatAC) + 12, fill: c.ac, "font-size": 10, "font-weight": 700, "font-family": "JetBrains Mono, monospace" }, `Sat. CA: ${Math.round(q.iSatAC)} mA`));
+            g.appendChild(svgEl("text", { x: sx(11.9), y: sy(0) - 9, fill: c.ac, "font-size": 9.8, "font-weight": 700, "text-anchor": "end", "font-family": "JetBrains Mono, monospace" }, "Corte: 12,0 V"));
+          }
+        }
+
+        // 5. Excursión nominal (1,00 W -> VLp = 4,0 V, Ip = 500 mA, transición suave Clase AB IQ = 20 mA)
+        if (state.layers.exc) {
+          let dSw = "";
+          const iqA = 0.020;
+          let peakPt = { v: q.v - 4.0, i: 500 };
+          let cutPt = { v: q.v + 4.0, i: 0.8 };
+          for (let k = 0; k <= 90; k++) {
+            const vL = -4.0 + (8.0 * k) / 90; // -4 V a +4 V
+            const iL = vL / CIRCUIT.RL;
+            const iA = (iL + Math.sqrt(iL * iL + 4 * iqA * iqA)) / 2;
+            const vT = q.v - vL;
+            const iMa = iA * 1000;
+            if (k === 90) peakPt = { v: vT, i: iMa };
+            if (k === 0) cutPt = { v: vT, i: iMa };
+            dSw += (k === 0 ? "M" : "L") + `${sx(vT).toFixed(1)},${sy(iMa).toFixed(1)} `;
+          }
+          g.appendChild(svgEl("path", { d: dSw, fill: "none", stroke: c.swing, "stroke-width": 4.6, "stroke-linecap": "round", opacity: 0.92 }));
+          g.appendChild(svgEl("circle", { cx: sx(peakPt.v), cy: sy(peakPt.i), r: 4.3, fill: c.swing, stroke: c.bg, "stroke-width": 1.4 }));
+          g.appendChild(svgEl("circle", { cx: sx(cutPt.v), cy: sy(cutPt.i), r: 4.0, fill: c.swing, stroke: c.bg, "stroke-width": 1.4 }));
+          if (state.layers.labels) {
+            g.appendChild(svgEl("text", {
+              x: sx(peakPt.v) + 9, y: sy(peakPt.i) - 4, fill: c.swing, "font-size": 9.8, "font-weight": 700, "font-family": "JetBrains Mono, monospace"
+            }, `Pico 1 W (${fmt(peakPt.v, 2)} V; ${Math.round(peakPt.i)} mA)`));
+          }
+        }
+
+        // 6. Punto Q2 / Q3 (magenta) con guías y badge
+        g.appendChild(svgEl("line", { x1: sx(q.v), y1: sy(q.i), x2: sx(q.v), y2: sy(0), stroke: c.q, "stroke-width": 1.2, "stroke-dasharray": "4,4", opacity: 0.72 }));
+        g.appendChild(svgEl("line", { x1: sx(0), y1: sy(q.i), x2: sx(q.v), y2: sy(q.i), stroke: c.q, "stroke-width": 1.2, "stroke-dasharray": "4,4", opacity: 0.72 }));
+        g.appendChild(svgEl("circle", { cx: sx(q.v), cy: sy(q.i), r: 5.8, fill: c.qFill, stroke: c.q, "stroke-width": 2.7 }));
+
+        const bx = sx(q.v) + 10;
+        const by = sy(q.i) - 34;
+        g.appendChild(svgEl("rect", { x: bx, y: by, width: 164, height: 22, rx: 5, fill: c.labelBg, stroke: c.badgeBorder, "stroke-width": 1 }));
+        g.appendChild(svgEl("text", { x: bx + 7, y: by + 15, fill: c.q, "font-size": 10.3, "font-weight": 700, "font-family": "JetBrains Mono, monospace" }, `${tag} (${fmt(q.v, 2)} V ; 20,0 mA)`));
+      }
+
+      // Crosshair interactivo en SVG (solo cuando el mouse está encima, no queda en exportaciones)
+      const hs = hoverState[key];
+      if (hs.active && hs.px >= m.left && hs.px <= m.left + pw && hs.py >= m.top && hs.py <= m.top + ph) {
+        const gH = svgEl("g", { class: "hover-overlay" });
+        gH.appendChild(svgEl("line", { x1: hs.px, y1: m.top, x2: hs.px, y2: m.top + ph, stroke: c.hoverLine, "stroke-width": 1.1, "stroke-dasharray": "4,3" }));
+        gH.appendChild(svgEl("line", { x1: m.left, y1: hs.py, x2: m.left + pw, y2: hs.py, stroke: c.hoverLine, "stroke-width": 1.1, "stroke-dasharray": "4,3" }));
+
+        const vxTxt = `${fmt(fromX(hs.px), 2)} V`;
+        const vyTxt = isQ1 ? `${fmt(fromY(hs.py), 1)} mA` : `${Math.round(fromY(hs.py))} mA`;
+
+        // Pill X
+        const rx = clamp(hs.px - 28, 4, W - 60);
+        gH.appendChild(svgEl("rect", { x: rx, y: m.top + ph + 3, width: 56, height: 17, rx: 4, fill: c.hoverBg }));
+        gH.appendChild(svgEl("text", { x: rx + 28, y: m.top + ph + 15, fill: c.hoverText, "font-size": 9.8, "font-weight": 700, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace" }, vxTxt));
+
+        // Pill Y
+        const ry = clamp(hs.py - 8.5, 4, H - 22);
+        gH.appendChild(svgEl("rect", { x: 4, y: ry, width: m.left - 9, height: 17, rx: 4, fill: c.hoverBg }));
+        gH.appendChild(svgEl("text", { x: 4 + (m.left - 9) / 2, y: ry + 12, fill: c.hoverText, "font-size": 9.5, "font-weight": 700, "text-anchor": "middle", "font-family": "JetBrains Mono, monospace" }, vyTxt));
+        svg.appendChild(gH);
+      }
+    }
+
+    function syncStaticEqRows() {
+      document.querySelectorAll("#staticGrid .eq-row[data-layer]").forEach((row) => {
+        const layer = row.getAttribute("data-layer");
+        row.style.display = state.layers[layer] ? "" : "none";
+      });
+    }
+
+    function drawAllStatic() {
+      syncStaticEqRows();
+      renderStaticSVG("statQ1");
+      renderStaticSVG("statQ2");
+      renderStaticSVG("statQ3");
+    }
+
+    /* =========================================================================
+       ZOOM, PANEO Y HOVER PARA LOS SVG DE LA SECCIÓN 1
+       ========================================================================= */
+    function updateZoomUI(key) {
+      const zv = zoomViews[key];
+      const wrap = document.getElementById("wrap_" + key);
+      if (wrap) {
+        wrap.classList.toggle("can-pan", zv.zoom > 1.01);
+        wrap.classList.toggle("dragging", zv.dragging);
+      }
+    }
+
+    function resetZoom(key) {
+      const zv = zoomViews[key];
+      zv.xMin = zv.baseX[0]; zv.xMax = zv.baseX[1];
+      zv.yMin = zv.baseY[0]; zv.yMax = zv.baseY[1];
+      zv.zoom = 1.0; zv.dragging = false;
+      updateZoomUI(key);
+      renderStaticSVG(key);
+    }
+
+    function applyZoom(key, factor, anchorX, anchorY) {
+      const zv = zoomViews[key];
+      const baseSpanX = zv.baseX[1] - zv.baseX[0];
+      const baseSpanY = zv.baseY[1] - zv.baseY[0];
+      const newZoom = clamp(zv.zoom * factor, 1.0, 10.0);
+      if (newZoom <= 1.001) { resetZoom(key); return; }
+
+      const oldSpanX = zv.xMax - zv.xMin;
+      const oldSpanY = zv.yMax - zv.yMin;
+      const fx = clamp((anchorX - zv.xMin) / oldSpanX, 0, 1);
+      const fy = clamp((anchorY - zv.yMin) / oldSpanY, 0, 1);
+      const newSpanX = baseSpanX / newZoom;
+      const newSpanY = baseSpanY / newZoom;
+
+      const nxMin = clamp(anchorX - fx * newSpanX, zv.baseX[0], zv.baseX[1] - newSpanX);
+      const nyMin = clamp(anchorY - fy * newSpanY, zv.baseY[0], zv.baseY[1] - newSpanY);
+      zv.xMin = nxMin; zv.xMax = nxMin + newSpanX;
+      zv.yMin = nyMin; zv.yMax = nyMin + newSpanY;
+      zv.zoom = newZoom;
+      updateZoomUI(key);
+      renderStaticSVG(key);
+    }
+
+    function clientToSvgCoords(svg, clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      return {
+        px: ((clientX - rect.left) / rect.width) * 640,
+        py: ((clientY - rect.top) / rect.height) * 440
+      };
+    }
+
+    function attachStaticSvgEvents(key) {
+      const svg = svgs[key];
+      const zv = zoomViews[key];
+
+      svg.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        if (!zv.plot) return;
+        const pt = clientToSvgCoords(svg, e.clientX, e.clientY);
+        const ax = clamp(zv.plot.fromX(pt.px), zv.xMin, zv.xMax);
+        const ay = clamp(zv.plot.fromY(pt.py), zv.yMin, zv.yMax);
+        applyZoom(key, e.deltaY < 0 ? 1.22 : 1 / 1.22, ax, ay);
+      }, { passive: false });
+
+      svg.addEventListener("dblclick", () => resetZoom(key));
+
+      svg.addEventListener("mousedown", (e) => {
+        if (zv.zoom <= 1.01) return;
+        zv.dragging = true;
+        zv.lastPx = e.clientX;
+        zv.lastPy = e.clientY;
+        updateZoomUI(key);
+      });
+
+      svg.addEventListener("mousemove", (e) => {
+        if (zv.dragging && zv.plot) return;
+        const pt = clientToSvgCoords(svg, e.clientX, e.clientY);
+        hoverState[key].px = pt.px;
+        hoverState[key].py = pt.py;
+        hoverState[key].active = true;
+        renderStaticSVG(key);
+      });
+
+      svg.addEventListener("mouseleave", () => {
+        hoverState[key].active = false;
+        renderStaticSVG(key);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!zv.dragging || !zv.plot) return;
+        const rect = svg.getBoundingClientRect();
+        const scaleX = 640 / rect.width;
+        const scaleY = 440 / rect.height;
+        const dxSvg = (e.clientX - zv.lastPx) * scaleX;
+        const dySvg = (e.clientY - zv.lastPy) * scaleY;
+        zv.lastPx = e.clientX;
+        zv.lastPy = e.clientY;
+
+        const spanX = zv.xMax - zv.xMin;
+        const spanY = zv.yMax - zv.yMin;
+        const dxData = -(dxSvg / zv.plot.pw) * spanX;
+        const dyData = (dySvg / zv.plot.ph) * spanY;
+
+        const nxMin = clamp(zv.xMin + dxData, zv.baseX[0], zv.baseX[1] - spanX);
+        const nyMin = clamp(zv.yMin + dyData, zv.baseY[0], zv.baseY[1] - spanY);
+        zv.xMin = nxMin; zv.xMax = nxMin + spanX;
+        zv.yMin = nyMin; zv.yMax = nyMin + spanY;
+        renderStaticSVG(key);
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!zv.dragging) return;
+        zv.dragging = false;
+        updateZoomUI(key);
+      });
+    }
+
+    /* =========================================================================
+       EXPORTACIÓN DE ALTA RESOLUCIÓN (SVG Y PNG 2X — PARA INFORME WORD)
+       ========================================================================= */
+    function getCleanSvgSource(key) {
+      const clone = svgs[key].cloneNode(true);
+      clone.querySelectorAll(".hover-overlay").forEach((n) => n.remove());
+      clone.setAttribute("xmlns", SVG_NS);
+      clone.setAttribute("width", "920");
+      clone.setAttribute("height", "632");
+      return new XMLSerializer().serializeToString(clone);
+    }
+
+    function exportStaticSVG(key) {
+      const names = { statQ1: "Q1_2N2222A", statQ2: "Q2_BD139", statQ3: "Q3_BD140" };
+      const modeTag = state.layers.ca ? "CC_CA" : "solo_CC";
+      const themeTag = state.dark ? "oscuro" : "claro";
+      const blob = new Blob([getCleanSvgSource(key)], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `recta_carga_${names[key]}_${modeTag}_${themeTag}.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`SVG de ${names[key]} descargado.`);
+    }
+
+    /* --- Utilidades de texto enriquecido (con sub/superíndices) para PNG --- */
+    function extractRichRuns(el) {
+      const runs = [];
+      const walk = (node, kind) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const txt = node.textContent.replace(/\s+/g, " ");
+          if (txt) runs.push({ text: txt, kind });
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const tag = node.tagName.toUpperCase();
+          const nextKind = tag === "SUB" ? "sub" : (tag === "SUP" ? "sup" : kind);
+          node.childNodes.forEach((child) => walk(child, nextKind));
+        }
+      };
+      walk(el, "normal");
+      if (runs.length > 0) {
+        runs[0].text = runs[0].text.replace(/^\s+/, "");
+        runs[runs.length - 1].text = runs[runs.length - 1].text.replace(/\s+$/, "");
+      }
+      return runs.filter((r) => r.text.length > 0);
+    }
+
+    function setRunFont(ctx, kind, baseSize, fontFamily, weight) {
+      const sz = kind === "normal" ? baseSize : Math.round(baseSize * 0.72 * 10) / 10;
+      ctx.font = `${weight} ${sz}px ${fontFamily}`;
+    }
+
+    function measureRichRuns(ctx, runs, baseSize, fontFamily, weight) {
+      let total = 0;
+      for (const r of runs) {
+        setRunFont(ctx, r.kind, baseSize, fontFamily, weight);
+        total += ctx.measureText(r.text).width;
+      }
+      return total;
+    }
+
+    function drawRichRuns(ctx, runs, x, y, baseSize, fontFamily, weight, color, align = "left") {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      let curX = x;
+      if (align === "right") {
+        curX = x - measureRichRuns(ctx, runs, baseSize, fontFamily, weight);
+      } else if (align === "center") {
+        curX = x - measureRichRuns(ctx, runs, baseSize, fontFamily, weight) / 2;
+      }
+      for (const r of runs) {
+        setRunFont(ctx, r.kind, baseSize, fontFamily, weight);
+        const yOff = r.kind === "sub" ? baseSize * 0.24 : (r.kind === "sup" ? -baseSize * 0.34 : 0);
+        ctx.fillText(r.text, curX, y + yOff);
+        curX += ctx.measureText(r.text).width;
+      }
+      ctx.restore();
+    }
+
+    function readEqRowsFromElement(eqBoxEl) {
+      if (!eqBoxEl) return [];
+      const rows = [];
+      eqBoxEl.querySelectorAll(".eq-row").forEach((row) => {
+        if (getComputedStyle(row).display === "none") return;
+        const lblEl = row.querySelector(".eq-label");
+        const valEl = row.querySelector(".eq-val");
+        if (!lblEl || !valEl) return;
+        rows.push({
+          labelRuns: extractRichRuns(lblEl),
+          labelColor: getComputedStyle(lblEl).color,
+          valRuns: extractRichRuns(valEl),
+          valColor: getComputedStyle(valEl).color
+        });
+      });
+      return rows;
+    }
+
+    function drawEqBoxOnCanvas(ctx, rows, x, y, width, c, opts = {}) {
+      if (!rows.length) return 0;
+      const fontSans = getComputedStyle(document.body).getPropertyValue("--font-sans").trim() || "Inter, system-ui, sans-serif";
+      const fontMono = getComputedStyle(document.body).getPropertyValue("--font-mono").trim() || "JetBrains Mono, monospace";
+      const padX = opts.padX || 16;
+      const padY = opts.padY || 12;
+      const rowH = opts.rowH || 25;
+      const fontSize = opts.fontSize || 13.5;
+      const boxH = padY * 2 + rows.length * rowH;
+
+      ctx.save();
+      drawRoundRect(ctx, x, y, width, boxH, 9);
+      ctx.fillStyle = c.subcard;
+      ctx.fill();
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      rows.forEach((row, idx) => {
+        const baselineY = y + padY + idx * rowH + rowH * 0.68;
+        // Separador sutil entre filas
+        if (idx > 0) {
+          ctx.strokeStyle = c.grid;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(x + padX, y + padY + idx * rowH);
+          ctx.lineTo(x + width - padX, y + padY + idx * rowH);
+          ctx.stroke();
+        }
+
+        // Ajustar tamaño de fuente si la línea fuera demasiado ancha
+        const availW = width - padX * 2 - 14;
+        let sz = fontSize;
+        const lblW = measureRichRuns(ctx, row.labelRuns, sz, fontSans, "700");
+        let valW = measureRichRuns(ctx, row.valRuns, sz - 0.5, fontMono, "500");
+        while (lblW + valW > availW && sz > 9.5) {
+          sz -= 0.5;
+          valW = measureRichRuns(ctx, row.valRuns, sz - 0.5, fontMono, "500");
+        }
+
+        drawRichRuns(ctx, row.labelRuns, x + padX, baselineY, sz, fontSans, "700", row.labelColor, "left");
+        drawRichRuns(ctx, row.valRuns, x + width - padX, baselineY, sz - 0.5, fontMono, "500", row.valColor, "right");
+      });
+
+      ctx.restore();
+      return boxH;
+    }
+
+    function drawLiveStripOnCanvas(ctx, stripEl, x, y, width, c) {
+      if (!stripEl) return 0;
+      const cells = Array.from(stripEl.querySelectorAll(".live-cell"));
+      if (!cells.length) return 0;
+      const fontSans = getComputedStyle(document.body).getPropertyValue("--font-sans").trim() || "Inter, system-ui, sans-serif";
+      const fontMono = getComputedStyle(document.body).getPropertyValue("--font-mono").trim() || "JetBrains Mono, monospace";
+      const gap = 10;
+      const cellW = (width - gap * (cells.length - 1)) / cells.length;
+      const cellH = 48;
+
+      ctx.save();
+      cells.forEach((cell, idx) => {
+        const cx = x + idx * (cellW + gap);
+        drawRoundRect(ctx, cx, y, cellW, cellH, 8);
+        ctx.fillStyle = c.subcard;
+        ctx.fill();
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        const spans = cell.querySelectorAll("span");
+        if (spans[0]) {
+          const lblRuns = extractRichRuns(spans[0]);
+          const lblCol = getComputedStyle(spans[0]).color;
+          drawRichRuns(ctx, lblRuns, cx + 10, y + 17, 10, fontSans, "700", lblCol, "left");
+        }
+        if (spans[1]) {
+          const valRuns = extractRichRuns(spans[1]);
+          const valCol = getComputedStyle(spans[1]).color;
+          drawRichRuns(ctx, valRuns, cx + 10, y + 37, 13, fontMono, "700", valCol, "left");
+        }
+      });
+      ctx.restore();
+      return cellH;
+    }
+
+    function exportStaticPNG(key) {
+      const names = { statQ1: "Q1_2N2222A", statQ2: "Q2_BD139", statQ3: "Q3_BD140" };
+      const modeTag = state.layers.ca ? "CC_CA" : "solo_CC";
+      const themeTag = state.dark ? "oscuro" : "claro";
+      const c = getColors();
+
+      const cardEl = document.getElementById("card_" + key);
+      const eqBoxEl = cardEl ? cardEl.querySelector(".eq-box") : null;
+      const eqRows = readEqRowsFromElement(eqBoxEl);
+
+      const blob = new Blob([getCleanSvgSource(key)], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        const scale = 2;
+        const pad = 18;
+        const svgW = 920;
+        const svgH = 632;
+        const gap = eqRows.length ? 12 : 0;
+        const rowH = 27;
+        const eqPadY = 12;
+        const eqH = eqRows.length ? (eqPadY * 2 + eqRows.length * rowH) : 0;
+
+        const totalW = svgW + pad * 2;
+        const totalH = pad + svgH + gap + eqH + pad;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = totalW * scale;
+        canvas.height = totalH * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(scale, scale);
+
+        // Fondo de tarjeta completo
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, totalW, totalH);
+
+        // Gráfico SVG
+        ctx.drawImage(img, pad, pad, svgW, svgH);
+        URL.revokeObjectURL(url);
+
+        // Borde sutil alrededor del gráfico
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        drawRoundRect(ctx, pad, pad, svgW, svgH, 10);
+        ctx.stroke();
+
+        // Caja de ecuaciones inferior
+        if (eqRows.length) {
+          drawEqBoxOnCanvas(ctx, eqRows, pad, pad + svgH + gap, svgW, c, {
+            padX: 18, padY: eqPadY, rowH, fontSize: 13.5
+          });
+        }
+
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = `recta_carga_${names[key]}_${modeTag}_${themeTag}_2x.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast(`PNG 2× (${canvas.width}×${canvas.height} px) de ${names[key]} con ecuaciones descargado.`);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast("Error al exportar PNG.");
+      };
+      img.src = url;
+    }
+
+    function exportCanvasPNG(key) {
+      const srcCanvas = canvases[key];
+      const c = getColors();
+      const cardEl = srcCanvas.closest(".chart-card, .wave-card");
+      const h3El = cardEl ? cardEl.querySelector(".card-head h3") : null;
+      const roleEl = cardEl ? cardEl.querySelector(".card-head .role") : null;
+      const chipEl = cardEl ? cardEl.querySelector(".card-head .chip") : null;
+      const eqBoxEl = cardEl ? cardEl.querySelector(".eq-box") : null;
+      const liveStripEl = cardEl ? cardEl.querySelector(".live-strip") : null;
+
+      const eqRows = readEqRowsFromElement(eqBoxEl);
+      const rect = srcCanvas.getBoundingClientRect();
+      const logicalW = Math.max(520, Math.round(rect.width));
+      const logicalH = Math.round((srcCanvas.height / Math.max(1, srcCanvas.width)) * logicalW);
+
+      const scale = 2;
+      const pad = 16;
+      const headerH = h3El ? 42 : 0;
+      const gapBottom = (eqRows.length || liveStripEl) ? 12 : 0;
+      const rowH = 24;
+      const eqPadY = 10;
+      const eqH = eqRows.length ? (eqPadY * 2 + eqRows.length * rowH) : 0;
+      const stripH = liveStripEl ? 48 : 0;
+      const bottomH = eqH || stripH;
+
+      const totalW = logicalW + pad * 2;
+      const totalH = pad + headerH + logicalH + gapBottom + bottomH + pad;
+
+      const out = document.createElement("canvas");
+      out.width = totalW * scale;
+      out.height = totalH * scale;
+      const ctx = out.getContext("2d");
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, totalW, totalH);
+
+      const fontSans = getComputedStyle(document.body).getPropertyValue("--font-sans").trim() || "Inter, system-ui, sans-serif";
+      const fontMono = getComputedStyle(document.body).getPropertyValue("--font-mono").trim() || "JetBrains Mono, monospace";
+
+      // Encabezado del gráfico (título + subtítulo + chip)
+      if (h3El) {
+        drawRichRuns(ctx, extractRichRuns(h3El), pad, pad + 16, 15, fontSans, "700", c.label, "left");
+        if (roleEl) {
+          drawRichRuns(ctx, extractRichRuns(roleEl), pad, pad + 33, 11.5, fontSans, "500", c.sublabel, "left");
+        }
+        if (chipEl) {
+          const chipRuns = extractRichRuns(chipEl);
+          const chipW = measureRichRuns(ctx, chipRuns, 11, fontMono, "700") + 16;
+          drawRoundRect(ctx, pad + logicalW - chipW, pad + 3, chipW, 24, 6);
+          ctx.fillStyle = c.subcard;
+          ctx.fill();
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          drawRichRuns(ctx, chipRuns, pad + logicalW - chipW / 2, pad + 19, 11, fontMono, "700", c.dc, "center");
+        }
+      }
+
+      // Imagen del gráfico
+      const chartY = pad + headerH;
+      ctx.drawImage(srcCanvas, pad, chartY, logicalW, logicalH);
+      ctx.strokeStyle = c.border;
+      ctx.lineWidth = 1.1;
+      drawRoundRect(ctx, pad, chartY, logicalW, logicalH, 8);
+      ctx.stroke();
+
+      // Ecuaciones o barra de lecturas inferior
+      if (eqRows.length) {
+        drawEqBoxOnCanvas(ctx, eqRows, pad, chartY + logicalH + gapBottom, logicalW, c, {
+          padX: 14, padY: eqPadY, rowH, fontSize: 12.5
+        });
+      } else if (liveStripEl) {
+        drawLiveStripOnCanvas(ctx, liveStripEl, pad, chartY + logicalH + gapBottom, logicalW, c);
+      }
+
+      const a = document.createElement("a");
+      a.href = out.toDataURL("image/png");
+      a.download = `grafico_${key}_${state.dark ? "oscuro" : "claro"}_2x.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Captura PNG 2× de ${key} con datos descargada.`);
+    }
+
+    /* =========================================================================
+       CANVAS PLOTTER Y CÁPSULAS SOBRE LOS EJES (SECCIONES 2 Y 3)
+       ========================================================================= */
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawAxisPillX(ctx, plot, xPx, text, bgColor, textColor, canvasW) {
+      ctx.save();
+      ctx.font = "bold 10px " + getComputedStyle(document.body).fontFamily;
+      const pw = ctx.measureText(text).width + 12;
+      const ph = 17;
+      const rx = clamp(xPx - pw / 2, 4, canvasW - pw - 4);
+      const ry = plot.pad.top + plot.ph + 3;
+      drawRoundRect(ctx, rx, ry, pw, ph, 5);
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      ctx.fillStyle = textColor;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, rx + pw / 2, ry + ph / 2 + 0.5);
+      ctx.restore();
+    }
+
+    function drawAxisPillY(ctx, plot, yPx, text, bgColor, textColor, canvasH, drawYOverride) {
+      ctx.save();
+      ctx.font = "bold 10px " + getComputedStyle(document.body).fontFamily;
+      const pw = ctx.measureText(text).width + 10;
+      const ph = 17;
+      const cy = drawYOverride !== undefined ? drawYOverride : yPx;
+      const ry = clamp(cy - ph / 2, 3, canvasH - ph - 3);
+      const rx = Math.max(2, plot.pad.left - pw - 5);
+      drawRoundRect(ctx, rx, ry, pw, ph, 5);
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      ctx.fillStyle = textColor;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, rx + pw / 2, ry + ph / 2 + 0.5);
+      ctx.restore();
+    }
+
+    function drawMouseCrosshair(ctx, w, h, plot, hState, formatX, formatY, c) {
+      if (!hState || !hState.active) return;
+      const mx = hState.px, my = hState.py;
+      if (mx < plot.pad.left || mx > plot.pad.left + plot.pw || my < plot.pad.top || my > plot.pad.top + plot.ph) return;
+      ctx.save();
+      ctx.strokeStyle = c.hoverLine;
+      ctx.lineWidth = 1.15;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(mx, plot.pad.top); ctx.lineTo(mx, plot.pad.top + plot.ph);
+      ctx.moveTo(plot.pad.left, my); ctx.lineTo(plot.pad.left + plot.pw, my);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      drawAxisPillX(ctx, plot, mx, formatX(plot.fromX(mx)), c.hoverBg, c.hoverText, w);
+      drawAxisPillY(ctx, plot, my, formatY(plot.fromY(my)), c.hoverBg, c.hoverText, h);
+    }
+
+    function createPlotter(ctx, w, h, xMin, xMax, yMin, yMax, xLabel, yLabel, c) {
+      const pad = { left: 64, right: 16, top: 15, bottom: 42 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+      const xSpan = xMax - xMin;
+      const ySpan = yMax - yMin;
+
+      const toX = (v) => pad.left + ((v - xMin) / xSpan) * pw;
+      const toY = (i) => pad.top + ph - ((i - yMin) / ySpan) * ph;
+      const fromX = (px) => xMin + ((px - pad.left) / pw) * xSpan;
+      const fromY = (py) => yMin + ((pad.top + ph - py) / ph) * ySpan;
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = c.plotBg;
+      ctx.fillRect(pad.left, pad.top, pw, ph);
+
+      const xStep = niceStep(xSpan, 6);
+      const yStep = niceStep(ySpan, 5);
+      const xDec = tickDecimals(xStep);
+      const yDec = tickDecimals(yStep);
+
+      ctx.strokeStyle = c.grid;
+      ctx.lineWidth = 1;
+      ctx.font = "10.5px " + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = c.sublabel;
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      for (let x = Math.ceil((xMin - 1e-9) / xStep) * xStep; x <= xMax + 1e-9; x += xStep) {
+        const px = toX(x);
+        if (px < pad.left - 0.5 || px > pad.left + pw + 0.5) continue;
+        ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ph); ctx.stroke();
+        ctx.fillText(xDec === 0 ? String(Math.round(x)) : fmt(x, xDec), px, pad.top + ph + 5);
+      }
+
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      for (let y = Math.ceil((yMin - 1e-9) / yStep) * yStep; y <= yMax + 1e-9; y += yStep) {
+        const py = toY(y);
+        if (py < pad.top - 0.5 || py > pad.top + ph + 0.5) continue;
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+        ctx.fillText(yDec === 0 ? String(Math.round(y)) : fmt(y, yDec), pad.left - 7, py);
+      }
+
+      ctx.strokeStyle = c.axis;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, pad.top + ph); ctx.lineTo(pad.left + pw, pad.top + ph);
+      ctx.stroke();
+
+      ctx.fillStyle = c.label;
+      ctx.font = "bold 11px " + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(xLabel, pad.left + pw / 2, h - 3);
+
+      ctx.save();
+      ctx.translate(11, pad.top + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+
+      return { pad, pw, ph, toX, toY, fromX, fromY, xMin, xMax, yMin, yMax };
+    }
+
+    function drawHyperbolaCanvas(ctx, plot, pdWatts, c, labelText) {
+      ctx.strokeStyle = c.pd;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      let started = false;
+      const vStart = Math.max(0.08, plot.xMin);
+      for (let s = 0; s <= 160; s++) {
+        const v = vStart + ((plot.xMax - vStart) * s) / 160;
+        const iMa = (pdWatts / v) * 1000;
+        if (iMa <= plot.yMax * 1.35) {
+          const px = plot.toX(v), py = plot.toY(iMa);
+          if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+        }
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const vLab = plot.xMin + (plot.xMax - plot.xMin) * 0.72;
+      const iLab = (pdWatts / vLab) * 1000;
+      if (iLab > plot.yMin + (plot.yMax - plot.yMin) * 0.12 && iLab < plot.yMax * 0.90) {
+        ctx.fillStyle = c.pd;
+        ctx.font = "bold 10px " + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(labelText, plot.toX(vLab), plot.toY(iLab) - 4);
+      }
+    }
+
+    function drawPointCanvas(ctx, plot, v, iMa, color, label, opts = {}) {
+      const px = plot.toX(v), py = plot.toY(iMa);
+      const r = opts.radius || 5;
+      if (opts.guides) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = 0.40;
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(px, py); ctx.lineTo(px, plot.pad.top + plot.ph);
+        ctx.moveTo(px, py); ctx.lineTo(plot.pad.left, py);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      if (opts.dashedRing) {
+        ctx.fillStyle = "transparent";
+        ctx.setLineDash([2.5, 2]);
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = opts.hollow ? opts.bgColor : color;
+        ctx.fill();
+        ctx.lineWidth = opts.hollow ? 2.4 : 1.8;
+        ctx.strokeStyle = opts.hollow ? color : "#ffffff";
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (label) {
+        ctx.save();
+        ctx.font = (opts.bold ? "bold " : "") + "10px " + getComputedStyle(document.body).fontFamily;
+        const tw = ctx.measureText(label).width;
+        let lx = px + (opts.dx !== undefined ? opts.dx : 8);
+        let ly = py + (opts.dy !== undefined ? opts.dy : -10);
+        if (lx + tw > plot.pad.left + plot.pw - 4) lx = px - tw - 8;
+        if (lx < plot.pad.left + 4) lx = plot.pad.left + 4;
+        if (ly < plot.pad.top + 13) ly = py + 15;
+        if (ly > plot.pad.top + plot.ph - 5) ly = plot.pad.top + plot.ph - 5;
+        ctx.fillStyle = opts.bgColor || "rgba(255,255,255,0.9)";
+        ctx.fillRect(lx - 3, ly - 10, tw + 6, 13);
+        ctx.fillStyle = color;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillText(label, lx, ly);
+        ctx.restore();
+      }
+    }
+
+    /* =========================================================================
+       SECCIÓN 2: GRÁFICOS DINÁMICOS DE Q1, Q2 Y Q3
+       ========================================================================= */
+    function drawDynamicQ1(op, inst) {
+      const { ctx, w, h } = setupCanvas(canvases.dynQ1);
+      const c = getColors();
+      const plot = createPlotter(ctx, w, h, 0, 15, 0, 90, "VCE1 (V)", "IC1 (mA)", c);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plot.pad.left, plot.pad.top, plot.pw, plot.ph);
+      ctx.clip();
+
+      // Zona de saturación
+      const xSat = plot.toX(CIRCUIT.VCE1zone);
+      ctx.fillStyle = c.satFill;
+      ctx.fillRect(plot.toX(0), plot.pad.top, xSat - plot.toX(0), plot.ph);
+
+      drawHyperbolaCanvas(ctx, plot, CIRCUIT.PDmaxQ1, c, "PDmax = 625 mW");
+
+      // Recta CC
+      const icSatDC = (op.vDcMaxQ1 / op.RDC1) * 1000;
+      ctx.strokeStyle = c.dc; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(plot.toX(0), plot.toY(icSatDC)); ctx.lineTo(plot.toX(op.vDcMaxQ1), plot.toY(0)); ctx.stroke();
+
+      // Recta CA
+      const vCutAC = op.vce1 + op.ic1A * op.RAC1;
+      const iSatAC = op.ic1mA + (op.vce1 / op.RAC1) * 1000;
+      ctx.strokeStyle = c.ac; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(plot.toX(0), plot.toY(iSatAC)); ctx.lineTo(plot.toX(vCutAC), plot.toY(0)); ctx.stroke();
+
+      // Excursión real
+      if (op.VinPP > 0.005) {
+        ctx.strokeStyle = c.swing; ctx.lineWidth = 4.6; ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let k = 0; k <= 72; k++) {
+          const th = -Math.PI / 2 + (Math.PI * k) / 72;
+          const pt = evalInstantaneous(op, th).q1;
+          if (k === 0) ctx.moveTo(plot.toX(pt.v), plot.toY(pt.i));
+          else ctx.lineTo(plot.toX(pt.v), plot.toY(pt.i));
+        }
+        ctx.stroke();
+      }
+
+      drawPointCanvas(ctx, plot, NOMINAL.Q1.v, NOMINAL.Q1.i, c.nominal, "Q nom.", {
+        radius: 5, dashedRing: true, dx: -44, dy: 14, bgColor: c.labelBg
+      });
+      drawPointCanvas(ctx, plot, op.vce1, op.ic1mA, c.q,
+        `Q1 (${fmt(op.vce1, 2)} V; ${fmt(op.ic1mA, 1)} mA)`, {
+          guides: true, bold: true, hollow: true, radius: 5.4, dx: 8, dy: -10, bgColor: c.labelBg
+        });
+
+      const qtColor = op.isClipping ? c.clip : c.qt;
+      drawPointCanvas(ctx, plot, inst.q1.v, inst.q1.i, qtColor, "q(t)", {
+        guides: true, radius: 5.8, bold: true, dx: 8, dy: 12, bgColor: c.labelBg
+      });
+
+      ctx.restore();
+
+      drawAxisPillX(ctx, plot, plot.toX(inst.q1.v), `${fmt(inst.q1.v, 2)} V`, qtColor, "#ffffff", w);
+      drawAxisPillY(ctx, plot, plot.toY(inst.q1.i), `${fmt(inst.q1.i, 1)} mA`, qtColor, "#ffffff", h);
+      drawMouseCrosshair(ctx, w, h, plot, hoverState.dynQ1, (v) => `${fmt(v, 2)} V`, (i) => `${fmt(i, 1)} mA`, c);
+    }
+
+    function drawDynamicOutput(key, op, inst, isQ2) {
+      const { ctx, w, h } = setupCanvas(canvases[key]);
+      const c = getColors();
+      const xLabel = isQ2 ? "VCE2 (V)" : "VEC3 (V)";
+      const yLabel = isQ2 ? "IC2 (mA)" : "|IC3| (mA)";
+      const vq = isQ2 ? op.vce2 : op.vec3;
+      const iq = op.iqmA;
+      const nomQ = isQ2 ? NOMINAL.Q2 : NOMINAL.Q3;
+      const curPt = isQ2 ? inst.q2 : inst.q3;
+
+      const plot = createPlotter(ctx, w, h, 0, 15.5, 0, 950, xLabel, yLabel, c);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(plot.pad.left, plot.pad.top, plot.pw, plot.ph);
+      ctx.clip();
+
+      const xSat = plot.toX(CIRCUIT.VCE23zone);
+      ctx.fillStyle = c.satFill;
+      ctx.fillRect(plot.toX(0), plot.pad.top, xSat - plot.toX(0), plot.ph);
+
+      drawHyperbolaCanvas(ctx, plot, CIRCUIT.PDmaxQ23, c, "PDmax = 1,25 W");
+
+      ctx.strokeStyle = c.dc; ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.moveTo(plot.toX(vq), plot.toY(0)); ctx.lineTo(plot.toX(vq), plot.toY(940)); ctx.stroke();
+
+      const iSatAC = iq + (vq / CIRCUIT.RL) * 1000;
+      const vCutAC = vq + (iq / 1000) * CIRCUIT.RL;
+      ctx.strokeStyle = c.ac; ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(plot.toX(0), plot.toY(iSatAC));
+      ctx.lineTo(plot.toX(vCutAC), plot.toY(0));
+      ctx.lineTo(plot.toX(op.Vcc), plot.toY(0));
+      ctx.stroke();
+
+      if (op.VinPP > 0.005) {
+        ctx.strokeStyle = c.swing; ctx.lineWidth = 4.6; ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let k = 0; k <= 80; k++) {
+          const th = -Math.PI / 2 + (Math.PI * k) / 80;
+          const pt = isQ2 ? evalInstantaneous(op, th).q2 : evalInstantaneous(op, th).q3;
+          if (k === 0) ctx.moveTo(plot.toX(pt.v), plot.toY(pt.i));
+          else ctx.lineTo(plot.toX(pt.v), plot.toY(pt.i));
+        }
+        ctx.stroke();
+      }
+
+      drawPointCanvas(ctx, plot, nomQ.v, nomQ.i, c.nominal, "Q nom.", {
+        radius: 5, dashedRing: true, dx: -44, dy: -16, bgColor: c.labelBg
+      });
+      drawPointCanvas(ctx, plot, vq, iq, c.q,
+        `${isQ2 ? "Q2" : "Q3"} (${fmt(vq, 2)} V; ${fmt(iq, 1)} mA)`, {
+          guides: true, bold: true, hollow: true, radius: 5.4, dx: 8, dy: -18, bgColor: c.labelBg
+        });
+
+      const qtColor = op.isClipping ? c.clip : c.qt;
+      drawPointCanvas(ctx, plot, curPt.v, curPt.i, qtColor, `q(t): ${Math.round(curPt.i)} mA`, {
+        guides: true, radius: 5.8, bold: true, dx: 8, dy: -8, bgColor: c.labelBg
+      });
+
+      ctx.restore();
+
+      drawAxisPillX(ctx, plot, plot.toX(curPt.v), `${fmt(curPt.v, 2)} V`, qtColor, "#ffffff", w);
+      drawAxisPillY(ctx, plot, plot.toY(curPt.i), `${Math.round(curPt.i)} mA`, qtColor, "#ffffff", h);
+      drawMouseCrosshair(ctx, w, h, plot, hoverState[key], (v) => `${fmt(v, 2)} V`, (i) => `${Math.round(i)} mA`, c);
+    }
+
+    /* =========================================================================
+       SECCIÓN 3A: FORMAS DE ONDA DE TENSIÓN
+       ========================================================================= */
+    function drawVoltageWaveform(op, inst) {
+      const { ctx, w, h } = setupCanvas(canvases.waveV);
+      const c = getColors();
+      const pad = { left: 68, right: 24, top: 18, bottom: 46 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const tMaxMs = 2.0;
+      const vMin = -7.0;
+      const vMax = Math.max(13.5, Math.ceil(op.Vcc + 1));
+
+      const toX = (tMs) => pad.left + (tMs / tMaxMs) * pw;
+      const toY = (v) => pad.top + ph - ((v - vMin) / (vMax - vMin)) * ph;
+      const fromX = (px) => ((px - pad.left) / pw) * tMaxMs;
+      const fromY = (py) => vMin + ((pad.top + ph - py) / ph) * (vMax - vMin);
+      const plot = { pad, pw, ph, toX, toY, fromX, fromY };
+
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = c.plotBg; ctx.fillRect(pad.left, pad.top, pw, ph);
+      ctx.font = "10.5px " + getComputedStyle(document.body).fontFamily;
+
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      for (let t = 0; t <= tMaxMs + 0.001; t += 0.25) {
+        const px = toX(t);
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ph); ctx.stroke();
+        ctx.fillStyle = c.sublabel;
+        ctx.fillText(`${fmt(t, 2)} ms`, px, pad.top + ph + 5);
+        ctx.font = "9.2px " + getComputedStyle(document.body).fontFamily;
+        ctx.fillText(`${Math.round(t * 360)}°`, px, pad.top + ph + 20);
+        ctx.font = "10.5px " + getComputedStyle(document.body).fontFamily;
+      }
+
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (let v = Math.ceil(vMin / 2) * 2; v <= vMax + 0.001; v += 2) {
+        const py = toY(v);
+        ctx.strokeStyle = v === 0 ? c.axis : c.grid;
+        ctx.lineWidth = v === 0 ? 1.5 : 1;
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+        ctx.fillStyle = v === 0 ? c.label : c.sublabel;
+        ctx.fillText(`${v} V`, pad.left - 8, py);
+      }
+
+      ctx.strokeStyle = c.axis; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, pad.top + ph); ctx.lineTo(pad.left + pw, pad.top + ph); ctx.stroke();
+
+      ctx.save();
+      ctx.fillStyle = c.label;
+      ctx.font = "bold 11px " + getComputedStyle(document.body).fontFamily;
+      ctx.translate(12, pad.top + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText("Tensión (V)", 0, 0);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.left, pad.top, pw, ph); ctx.clip();
+
+      if (state.showVl) {
+        ctx.strokeStyle = c.waveLimit; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.25; ctx.setLineDash([6, 4]);
+        const yMaxLim = toY(op.vLmax), yMinLim = toY(op.vLmin);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yMaxLim); ctx.lineTo(pad.left + pw, yMaxLim);
+        ctx.moveTo(pad.left, yMinLim); ctx.lineTo(pad.left + pw, yMinLim);
+        ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+
+        ctx.font = "bold 9.8px " + getComputedStyle(document.body).fontFamily;
+        ctx.fillStyle = c.waveLimit; ctx.textAlign = "right";
+        ctx.fillText(`+Vclip = +${fmt(op.vLmax, 2)} V`, pad.left + pw - 6, yMaxLim - 4);
+        ctx.fillText(`−Vclip = ${fmt(op.vLmin, 2)} V`, pad.left + pw - 6, yMinLim + 12);
+      }
+
+      const samples = 400;
+      const drawSimpleCurve = (color, width, dashed, yFn) => {
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dashed ? [6, 4] : []);
+        ctx.beginPath();
+        for (let k = 0; k <= samples; k++) {
+          const tMs = (tMaxMs * k) / samples;
+          const pt = evalInstantaneous(op, 2 * Math.PI * tMs);
+          if (k === 0) ctx.moveTo(toX(tMs), yFn(pt)); else ctx.lineTo(toX(tMs), yFn(pt));
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+      };
+
+      if (state.showVm) drawSimpleCurve(c.waveVm, 1.8, true, (pt) => toY(pt.vM));
+      if (state.showVin) drawSimpleCurve(c.waveVin, 1.8, false, (pt) => toY(pt.vIn * 5));
+
+      if (state.showVl) {
+        let prevX = 0, prevY = 0;
+        for (let k = 0; k <= samples; k++) {
+          const tMs = (tMaxMs * k) / samples;
+          const pt = evalInstantaneous(op, 2 * Math.PI * tMs);
+          const px = toX(tMs), py = toY(pt.vL);
+          const clippedPt = (pt.vM >= op.vMmax - 1e-4 && op.clipPos) || (pt.vM <= op.vMmin + 1e-4 && op.clipNeg);
+          if (k > 0) {
+            ctx.strokeStyle = clippedPt ? c.waveLimit : c.waveVl;
+            ctx.lineWidth = clippedPt ? 3.2 : 2.6;
+            ctx.beginPath(); ctx.moveTo(prevX, prevY); ctx.lineTo(px, py); ctx.stroke();
+          }
+          prevX = px; prevY = py;
+        }
+      }
+
+      const tCurMs = state.phaseRad / (2 * Math.PI);
+      const xCur = toX(tCurMs);
+      ctx.strokeStyle = c.clip; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(xCur, pad.top); ctx.lineTo(xCur, pad.top + ph); ctx.stroke(); ctx.setLineDash([]);
+
+      const instClipped = (inst.vM >= op.vMmax - 1e-4 && op.clipPos) || (inst.vM <= op.vMmin + 1e-4 && op.clipNeg);
+      const vlColor = instClipped ? c.waveLimit : c.waveVl;
+      const dotAt = (yCoord, color) => {
+        ctx.beginPath(); ctx.arc(xCur, yCoord, 5, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+      };
+      if (state.showVm) dotAt(toY(inst.vM), c.waveVm);
+      if (state.showVin) dotAt(toY(inst.vIn * 5), c.waveVin);
+      if (state.showVl) dotAt(toY(inst.vL), vlColor);
+
+      ctx.restore();
+
+      drawAxisPillX(ctx, plot, xCur, `${fmt(tCurMs, 2)} ms`, c.clip, "#ffffff", w);
+      if (state.showVl) {
+        drawAxisPillY(ctx, plot, toY(inst.vL), `${inst.vL >= 0 ? "+" : ""}${fmt(inst.vL, 2)} V`, vlColor, "#ffffff", h);
+      }
+      drawMouseCrosshair(ctx, w, h, plot, hoverState.waveV, (t) => `${fmt(t, 2)} ms`, (v) => `${v >= 0 ? "+" : ""}${fmt(v, 2)} V`, c);
+    }
+
+    /* =========================================================================
+       SECCIÓN 3B: FORMAS DE ONDA DE CORRIENTE (iQ2, iQ3 e iC1 × 5)
+       ========================================================================= */
+    function drawCurrentWaveform(op, inst) {
+      const { ctx, w, h } = setupCanvas(canvases.waveI);
+      const c = getColors();
+      const pad = { left: 68, right: 24, top: 18, bottom: 46 };
+      const pw = w - pad.left - pad.right;
+      const ph = h - pad.top - pad.bottom;
+
+      const tMaxMs = 2.0;
+      const iMaxPeak = Math.max(op.ipOutMaxmA + op.iqmA, 550);
+      const iMaxMa = iMaxPeak > 640 ? Math.ceil(iMaxPeak / 100) * 100 : 650;
+      const yStep = niceStep(iMaxMa, 5);
+
+      const toX = (tMs) => pad.left + (tMs / tMaxMs) * pw;
+      const toY = (iMa) => pad.top + ph - (iMa / iMaxMa) * ph;
+      const fromX = (px) => ((px - pad.left) / pw) * tMaxMs;
+      const fromY = (py) => ((pad.top + ph - py) / ph) * iMaxMa;
+      const plot = { pad, pw, ph, toX, toY, fromX, fromY };
+
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = c.plotBg; ctx.fillRect(pad.left, pad.top, pw, ph);
+      ctx.font = "10.5px " + getComputedStyle(document.body).fontFamily;
+
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      for (let t = 0; t <= tMaxMs + 0.001; t += 0.25) {
+        const px = toX(t);
+        ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px, pad.top); ctx.lineTo(px, pad.top + ph); ctx.stroke();
+        ctx.fillStyle = c.sublabel;
+        ctx.fillText(`${fmt(t, 2)} ms`, px, pad.top + ph + 5);
+        ctx.font = "9.2px " + getComputedStyle(document.body).fontFamily;
+        ctx.fillText(`${Math.round(t * 360)}°`, px, pad.top + ph + 20);
+        ctx.font = "10.5px " + getComputedStyle(document.body).fontFamily;
+      }
+
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      for (let im = 0; im <= iMaxMa + 0.001; im += yStep) {
+        const py = toY(im);
+        ctx.strokeStyle = im === 0 ? c.axis : c.grid;
+        ctx.lineWidth = im === 0 ? 1.5 : 1;
+        ctx.beginPath(); ctx.moveTo(pad.left, py); ctx.lineTo(pad.left + pw, py); ctx.stroke();
+        ctx.fillStyle = im === 0 ? c.label : c.sublabel;
+        ctx.fillText(`${Math.round(im)} mA`, pad.left - 8, py);
+      }
+
+      ctx.strokeStyle = c.axis; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, pad.top + ph); ctx.lineTo(pad.left + pw, pad.top + ph); ctx.stroke();
+
+      ctx.save();
+      ctx.fillStyle = c.label;
+      ctx.font = "bold 11px " + getComputedStyle(document.body).fontFamily;
+      ctx.translate(12, pad.top + ph / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText("Corriente (mA)", 0, 0);
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(pad.left, pad.top, pw, ph); ctx.clip();
+
+      // Zona de solapamiento Clase AB (|iL| <= 2*IQ)
+      const samples = 400;
+      const overlapThresh = 2 * op.iqmA;
+      ctx.fillStyle = c.overlapBg;
+      let inBand = false, bandStartX = 0;
+      for (let k = 0; k <= samples; k++) {
+        const tMs = (tMaxMs * k) / samples;
+        const pt = evalInstantaneous(op, 2 * Math.PI * tMs);
+        const inside = Math.abs(pt.iLmA) <= overlapThresh;
+        const px = toX(tMs);
+        if (inside && !inBand) { inBand = true; bandStartX = px; }
+        else if ((!inside || k === samples) && inBand) {
+          inBand = false;
+          ctx.fillRect(bandStartX, pad.top, Math.max(1.5, px - bandStartX), ph);
+        }
+      }
+
+      // Línea IQ de reposo
+      const yIq = toY(op.iqmA);
+      ctx.strokeStyle = c.q; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.left, yIq); ctx.lineTo(pad.left + pw, yIq); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = "bold 9.8px " + getComputedStyle(document.body).fontFamily;
+      ctx.fillStyle = c.q; ctx.textAlign = "right";
+      ctx.fillText(`Reposo IQ = ${fmt(op.iqmA, 1)} mA (solapamiento Clase AB)`, pad.left + pw - 6, yIq - 5);
+
+      const drawICurve = (color, width, selector) => {
+        ctx.strokeStyle = color; ctx.lineWidth = width;
+        ctx.beginPath();
+        for (let k = 0; k <= samples; k++) {
+          const tMs = (tMaxMs * k) / samples;
+          const pt = evalInstantaneous(op, 2 * Math.PI * tMs);
+          if (k === 0) ctx.moveTo(toX(tMs), toY(selector(pt)));
+          else ctx.lineTo(toX(tMs), toY(selector(pt)));
+        }
+        ctx.stroke();
+      };
+
+      if (state.showIq2) drawICurve(c.waveIq2, 2.3, (pt) => pt.q2.i);
+      if (state.showIq3) drawICurve(c.waveIq3, 2.3, (pt) => pt.q3.i);
+      if (state.showIc1) drawICurve(c.waveIc1, 2.0, (pt) => pt.q1.i * 5);
+
+      const tCurMs = state.phaseRad / (2 * Math.PI);
+      const xCur = toX(tCurMs);
+      ctx.strokeStyle = c.clip; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(xCur, pad.top); ctx.lineTo(xCur, pad.top + ph); ctx.stroke(); ctx.setLineDash([]);
+
+      const y2 = toY(inst.q2.i), y3 = toY(inst.q3.i);
+      const dotAt = (yCoord, color) => {
+        ctx.beginPath(); ctx.arc(xCur, yCoord, 5, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = "#ffffff"; ctx.stroke();
+      };
+      if (state.showIq2) dotAt(y2, c.waveIq2);
+      if (state.showIq3) dotAt(y3, c.waveIq3);
+      if (state.showIc1) dotAt(toY(inst.q1.i * 5), c.waveIc1);
+
+      ctx.restore();
+
+      drawAxisPillX(ctx, plot, xCur, `${fmt(tCurMs, 2)} ms`, c.clip, "#ffffff", w);
+
+      let drawY2 = y2, drawY3 = y3;
+      if (Math.abs(drawY2 - drawY3) < 19) {
+        const mid = (drawY2 + drawY3) / 2;
+        if (drawY2 <= drawY3) { drawY2 = mid - 9.5; drawY3 = mid + 9.5; }
+        else { drawY2 = mid + 9.5; drawY3 = mid - 9.5; }
+      }
+      if (state.showIq2) drawAxisPillY(ctx, plot, y2, `${Math.round(inst.q2.i)} mA`, c.waveIq2, "#ffffff", h, drawY2);
+      if (state.showIq3) drawAxisPillY(ctx, plot, y3, `${Math.round(inst.q3.i)} mA`, c.waveIq3, "#ffffff", h, drawY3);
+      drawMouseCrosshair(ctx, w, h, plot, hoverState.waveI, (t) => `${fmt(t, 2)} ms`, (i) => `${Math.round(i)} mA`, c);
+    }
+
+    /* =========================================================================
+       TELEMETRÍA, CAJAS DE ECUACIONES DINÁMICAS Y ALERTAS
+       ========================================================================= */
+    function updateTelemetry(op, inst) {
+      ui.valR2.textContent = `${fmt(op.R2k, 1)} kΩ`;
+      ui.valBeta1.textContent = `${op.beta1}`;
+      ui.valVcc.textContent = `${fmt(op.Vcc, 1)} V`;
+      ui.valVin.innerHTML = `${fmt(op.VinPP, 2)} V<sub>pp</sub>`;
+      ui.valR1.textContent = `${op.R1} Ω`;
+      ui.valRE.textContent = `${op.RE} Ω`;
+      ui.valHfe2.textContent = `${op.hFE2}`;
+
+      const deg = Math.round((state.phaseRad * 180) / Math.PI) % 360;
+      const tMs = state.phaseRad / (2 * Math.PI);
+      ui.sliderPhase.value = deg;
+      ui.valPhase.textContent = `${deg}° · ${fmt(tMs, 2)} ms`;
+
+      ui.qmVm.textContent = `${fmt(op.vm, 2)} V`;
+      ui.qmPl.textContent = `${fmt(op.powerLoad, 2)} W`;
+      ui.qmVl.textContent = `${inst.vL >= 0 ? "+" : ""}${fmt(inst.vL, 2)} V`;
+
+      // Alertas físicas detalladas (combinando Q1.html + Design A)
+      const warnings = [];
+      if (op.q1SaturatedDC) {
+        warnings.push(`⚠️ Saturación en CC de Q1: con R2 = ${fmt(op.R2k, 1)} kΩ y hFE1 = ${op.beta1}, VPM cae a ${fmt(op.vm, 2)} V.`);
+      }
+      if (op.clipPos) {
+        warnings.push(`⚠️ Corte de Q1 en semiciclo positivo de salida (+Vclip = +${fmt(op.vLmax, 2)} V < Vp = ${fmt(op.vpTarget, 2)} V): R1 = ${op.R1} Ω o hFE2 = ${op.hFE2} limitan la corriente de base a Q2.`);
+      }
+      if (op.clipNeg) {
+        warnings.push(`⚠️ Saturación de Q1 en semiciclo negativo de salida (−Vclip = ${fmt(op.vLmin, 2)} V): RE = ${op.RE} Ω o VPM bajo (${fmt(op.vm, 2)} V) reducen el margen de vCE1.`);
+      }
+      if (op.R2k > 35.0) {
+        warnings.push(`ℹ️ Nota de protoboard: R2 = ${fmt(op.R2k, 1)} kΩ supera el tope físico de 35 kΩ de la rama 10 kΩ + potenciómetro 25 kΩ.`);
+      }
+
+      if (warnings.length > 0) {
+        ui.alertBanner.classList.add("visible");
+        ui.alertBanner.innerHTML = warnings.map((w) => `<div>${w}</div>`).join("");
+      } else {
+        ui.alertBanner.classList.remove("visible");
+      }
+
+      if (op.isClipping) {
+        ui.stickyStatus.className = "status-pill warn";
+        if (op.q1SaturatedDC) ui.stickyStatus.textContent = "¡Saturación CC Q1!";
+        else if (op.clipPos && op.clipNeg) ui.stickyStatus.textContent = "¡Recorte Ambos Semiciclos!";
+        else if (op.clipPos) ui.stickyStatus.textContent = "¡Recorte Semiciclo +!";
+        else ui.stickyStatus.textContent = "¡Recorte Semiciclo −!";
+      } else {
+        ui.stickyStatus.className = "status-pill ok";
+        ui.stickyStatus.textContent = "Operación Lineal";
+      }
+
+      // 5 tarjetas de telemetría de Sección 2
+      ui.telVm.textContent = `${fmt(op.vm, 2)} V`;
+      const sign = op.devV >= 0 ? "+" : "";
+      ui.telVmErr.innerHTML = `${sign}${fmt(op.devPct, 1)}% vs V<sub>CC</sub>/2 (${fmt(op.vccHalf, 2)} V)`;
+      ui.telIcq1.textContent = `${fmt(op.ic1mA, 1)} mA`;
+      ui.telVceq1.innerHTML = `V<sub>CEQ1</sub> = ${fmt(op.vce1, 2)} V · I<sub>Q</sub> = ${fmt(op.iqmA, 1)} mA`;
+      ui.telVpOut.textContent = `+${fmt(op.vpPosReal, 2)} / −${fmt(op.vpNegReal, 2)} V`;
+      ui.telLimOut.textContent = `Lím: +${fmt(op.vLmax, 2)} / ${fmt(op.vLmin, 2)} V`;
+      ui.telIpOut.textContent = `${Math.round(op.ipOutMaxmA)} mA`;
+      ui.telGain.innerHTML = `|A<sub>v</sub>| = ${fmt(op.AvMag, 2)} V/V (${fmt(op.AvDb, 1)} dB)`;
+      ui.telPower.textContent = `${fmt(op.powerLoad, 2)} W`;
+      ui.telEta.innerHTML = `η<sub>sal</sub> = ${fmt(op.etaSal, 1)}% · η<sub>glob</sub> = ${fmt(op.etaGlob, 1)}%`;
+
+      // Chips y cajas de ecuaciones dinámicas de Q1, Q2, Q3
+      ui.chipDynQ1.textContent = `Q1: ${fmt(op.vce1, 2)} V · ${fmt(op.ic1mA, 1)} mA`;
+      ui.chipDynQ2.textContent = `Q2: ${fmt(op.vce2, 2)} V · ${fmt(op.iqmA, 1)} mA`;
+      ui.chipDynQ3.textContent = `Q3: ${fmt(op.vec3, 2)} V · ${fmt(op.iqmA, 1)} mA`;
+
+      const icSatDC = (op.vDcMaxQ1 / op.RDC1) * 1000;
+      const vCutAC = op.vce1 + op.ic1A * op.RAC1;
+      const iSatAC = op.ic1mA + (op.vce1 / op.RAC1) * 1000;
+      ui.infoDynQ1.innerHTML = `
+        <div class="eq-row"><span class="eq-label" style="color:var(--accent-dc)">CC:</span><span class="eq-val">R<sub>DC</sub>=${op.RDC1} Ω · Corte ${fmt(op.vDcMaxQ1, 1)} V · Sat ${fmt(icSatDC, 1)} mA</span></div>
+        <div class="eq-row"><span class="eq-label" style="color:var(--accent-ac)">CA:</span><span class="eq-val">r<sub>ca1</sub>=${fmt(op.RAC1, 1)} Ω · Corte ${fmt(vCutAC, 2)} V · Sat ${fmt(iSatAC, 1)} mA</span></div>
+        <div class="eq-row"><span class="eq-label" style="color:var(--accent-qt)">q(t):</span><span class="eq-val">${fmt(inst.q1.v, 2)} V ; ${fmt(inst.q1.i, 1)} mA · P<sub>DQ1</sub>=${fmt(op.pdQ1mW, 1)} mW</span></div>`;
+
+      const iSat2 = op.iqmA + (op.vce2 / CIRCUIT.RL) * 1000;
+      const pd2Rep = op.vce2 * op.iqA;
+      const pd2Nom = Math.max(0, (op.pDcSal - op.powerLoad) / 2);
+      ui.infoDynQ2.innerHTML = `
+        <div class="eq-row"><span class="eq-label" style="color:var(--accent-dc)">CC / CA:</span><span class="eq-val">V<sub>CEQ2</sub>=${fmt(op.vce2, 2)} V · Sat CA: ${Math.round(iSat2)} mA</span></div>
+        <div class="eq-row"><span class="eq-label" style="color:var(--accent-pd)">Disipación:</span><span class="eq-val">Reposo ${fmt(pd2Rep, 2)} W · Activa ≈ ${fmt(pd2Nom, 3)} W</span></div>
+        <div class="eq-row"><span class="eq-label" style="color:var(--accent-qt)">q(t):</span><span class="eq-val">${fmt(inst.q2.v, 2)} V ; ${fmt(inst.q2.i, 1)} mA</span></div>`;
+
+      const iSat3 = op.iqmA + (op.vec3 / CIRCUIT.RL) * 1000;
+      const pd3Rep = op.vec3 * op.iqA;
+      ui.infoDynQ3.innerHTML = `
+        <div class="eq-row"><span class="eq-label" style="color:var(--accent-dc)">CC / CA:</span><span class="eq-val">V<sub>ECQ3</sub>=${fmt(op.vec3, 2)} V · |Sat| CA: ${Math.round(iSat3)} mA</span></div>
+        <div class="eq-row"><span class="eq-label" style="color:var(--accent-pd)">Disipación:</span><span class="eq-val">Reposo ${fmt(pd3Rep, 2)} W · Activa ≈ ${fmt(pd2Nom, 3)} W</span></div>
+        <div class="eq-row"><span class="eq-label" style="color:var(--accent-qt)">q(t):</span><span class="eq-val">${fmt(inst.q3.v, 2)} V ; ${fmt(inst.q3.i, 1)} mA</span></div>`;
+
+      // Lecturas instantáneas de Sección 3
+      const tStr = `${fmt(tMs, 3)} ms (${deg}°)`;
+      ui.liveTV.textContent = tStr;
+      ui.liveTI.textContent = tStr;
+      ui.liveVin.textContent = `${inst.vIn >= 0 ? "+" : ""}${fmt(inst.vIn, 2)} V`;
+      ui.liveVm.textContent = `${fmt(inst.vM, 2)} V`;
+      ui.liveVl.textContent = `${inst.vL >= 0 ? "+" : ""}${fmt(inst.vL, 2)} V`;
+      ui.liveIq2.textContent = `${fmt(inst.q2.i, 1)} mA`;
+      ui.liveIq3.textContent = `${fmt(inst.q3.i, 1)} mA`;
+      ui.liveIl.textContent = `${inst.iLmA >= 0 ? "+" : ""}${fmt(inst.iLmA, 1)} mA / ${fmt(inst.q1.i, 1)} mA`;
+    }
+
+    function renderDynamicAll() {
+      const op = computeOperatingState({
+        R2k: state.R2k, beta1: state.beta1, Vcc: state.Vcc,
+        VinPP: state.VinPP, R1: state.R1, RE: state.RE, hFE2: state.hFE2
+      });
+      const inst = evalInstantaneous(op, state.phaseRad);
+      updateTelemetry(op, inst);
+      drawDynamicQ1(op, inst);
+      drawDynamicOutput("dynQ2", op, inst, true);
+      drawDynamicOutput("dynQ3", op, inst, false);
+      drawVoltageWaveform(op, inst);
+      drawCurrentWaveform(op, inst);
+    }
+
+    function attachCanvasHover(key) {
+      const canvas = canvases[key];
+      const hState = hoverState[key];
+      canvas.addEventListener("mousemove", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        hState.px = e.clientX - rect.left;
+        hState.py = e.clientY - rect.top;
+        hState.active = true;
+        if (!state.animating) renderDynamicAll();
+      });
+      canvas.addEventListener("mouseleave", () => {
+        hState.active = false;
+        if (!state.animating) renderDynamicAll();
+      });
+    }
+
+    function animate(ts) {
+      if (!state.lastTime) state.lastTime = ts;
+      const dt = Math.min(0.1, (ts - state.lastTime) / 1000);
+      state.lastTime = ts;
+      if (state.animating) {
+        state.phaseRad = (state.phaseRad + dt * 2 * Math.PI * 0.28 * state.speed) % (2 * Math.PI);
+      }
+      renderDynamicAll();
+      requestAnimationFrame(animate);
+    }
+
+    function resetAllNominal() {
+      state.R2k = NOMINAL.R2k;
+      state.beta1 = NOMINAL.beta1;
+      state.Vcc = NOMINAL.Vcc;
+      state.VinPP = NOMINAL.VinPP;
+      state.R1 = NOMINAL.R1;
+      state.RE = NOMINAL.RE;
+      state.hFE2 = NOMINAL.hFE2;
+      state.speed = 1.0;
+
+      ui.sliderR2.value = state.R2k;
+      ui.sliderBeta1.value = state.beta1;
+      ui.sliderVcc.value = state.Vcc;
+      ui.sliderVin.value = state.VinPP;
+      ui.sliderR1.value = state.R1;
+      ui.sliderRE.value = state.RE;
+      ui.sliderHfe2.value = state.hFE2;
+      ui.selectSpeed.value = "1";
+
+      resetZoom("statQ1");
+      resetZoom("statQ2");
+      resetZoom("statQ3");
+      renderDynamicAll();
+      showToast("Parámetros restablecidos al diseño nominal del borrador.");
+    }
+
+    function syncLayerCheckboxes() {
+      document.getElementById("chkCC").checked = state.layers.cc;
+      document.getElementById("chkCA").checked = state.layers.ca;
+      document.getElementById("chkExc").checked = state.layers.exc;
+      document.getElementById("chkPD").checked = state.layers.pd;
+      document.getElementById("chkSat").checked = state.layers.sat;
+      document.getElementById("chkLabels").checked = state.layers.labels;
+      drawAllStatic();
+    }
+
+    function bindEvents() {
+      attachStaticSvgEvents("statQ1");
+      attachStaticSvgEvents("statQ2");
+      attachStaticSvgEvents("statQ3");
+
+      ["dynQ1", "dynQ2", "dynQ3", "waveV", "waveI"].forEach(attachCanvasHover);
+
+      // Capas Sección 1
+      const layerMap = { chkCC: "cc", chkCA: "ca", chkExc: "exc", chkPD: "pd", chkSat: "sat", chkLabels: "labels" };
+      for (const [id, key] of Object.entries(layerMap)) {
+        document.getElementById(id).addEventListener("change", (e) => {
+          state.layers[key] = e.target.checked;
+          document.getElementById("presetCC").classList.remove("active");
+          document.getElementById("presetFull").classList.remove("active");
+          drawAllStatic();
+        });
+      }
+
+      // Presets rápidos para Word
+      document.getElementById("presetCC").addEventListener("click", () => {
+        state.layers = { cc: true, ca: false, exc: false, pd: true, sat: true, labels: true };
+        document.getElementById("presetCC").classList.add("active");
+        document.getElementById("presetFull").classList.remove("active");
+        syncLayerCheckboxes();
+        showToast("Preset Solo CC activo (listo para Sección 3.3.3 E).");
+      });
+      document.getElementById("presetFull").addEventListener("click", () => {
+        state.layers = { cc: true, ca: true, exc: true, pd: true, sat: true, labels: true };
+        document.getElementById("presetFull").classList.add("active");
+        document.getElementById("presetCC").classList.remove("active");
+        syncLayerCheckboxes();
+        showToast("Preset CC + CA + Excursión activo (listo para Sección 3.3.4 F).");
+      });
+
+      // Botones Ampliar / PNG 2x / SVG en Sección 1
+      document.querySelectorAll("[data-expand]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const card = document.getElementById(btn.getAttribute("data-expand"));
+          const isExp = card.classList.toggle("expanded");
+          btn.textContent = isExp ? "Reducir" : "Ampliar";
+        });
+      });
+      document.querySelectorAll("[data-png]").forEach((btn) => {
+        btn.addEventListener("click", () => exportStaticPNG(btn.getAttribute("data-png")));
+      });
+      document.querySelectorAll("[data-svg]").forEach((btn) => {
+        btn.addEventListener("click", () => exportStaticSVG(btn.getAttribute("data-svg")));
+      });
+      document.querySelectorAll("[data-cpng]").forEach((btn) => {
+        btn.addEventListener("click", () => exportCanvasPNG(btn.getAttribute("data-cpng")));
+      });
+
+      // Desplegable de parámetros
+      ui.btnParamsToggle.addEventListener("click", () => {
+        const isOpen = ui.paramsDrawer.classList.toggle("open");
+        ui.btnParamsToggle.setAttribute("aria-expanded", String(isOpen));
+        ui.btnParamsToggle.textContent = isOpen ? "Parámetros del circuito ▴" : "Parámetros del circuito ▾";
+      });
+
+      // Sliders de parámetros
+      ui.sliderR2.addEventListener("input", (e) => { state.R2k = parseFloat(e.target.value); renderDynamicAll(); });
+      ui.sliderBeta1.addEventListener("input", (e) => { state.beta1 = parseInt(e.target.value, 10); renderDynamicAll(); });
+      ui.sliderVcc.addEventListener("input", (e) => { state.Vcc = parseFloat(e.target.value); renderDynamicAll(); });
+      ui.sliderVin.addEventListener("input", (e) => { state.VinPP = parseFloat(e.target.value); renderDynamicAll(); });
+      ui.sliderR1.addEventListener("input", (e) => { state.R1 = parseInt(e.target.value, 10); renderDynamicAll(); });
+      ui.sliderRE.addEventListener("input", (e) => { state.RE = parseInt(e.target.value, 10); renderDynamicAll(); });
+      ui.sliderHfe2.addEventListener("input", (e) => { state.hFE2 = parseInt(e.target.value, 10); renderDynamicAll(); });
+
+      // Fase manual y botones rápidos (pausa automáticamente para inspeccionar/capturar)
+      const setManualDeg = (deg) => {
+        if (state.animating) {
+          state.animating = false;
+          ui.btnToggleAnim.textContent = "▶ Reanudar";
+        }
+        state.phaseRad = (deg * Math.PI) / 180;
+        renderDynamicAll();
+      };
+      ui.sliderPhase.addEventListener("input", (e) => setManualDeg(parseFloat(e.target.value)));
+      document.querySelectorAll(".quick-theta").forEach((btn) => {
+        btn.addEventListener("click", () => setManualDeg(parseInt(btn.getAttribute("data-theta"), 10)));
+      });
+
+      ui.selectSpeed.addEventListener("change", (e) => { state.speed = parseFloat(e.target.value); });
+      ui.btnToggleAnim.addEventListener("click", () => {
+        state.animating = !state.animating;
+        ui.btnToggleAnim.textContent = state.animating ? "⏸ Pausar" : "▶ Reanudar";
+      });
+
+      ui.btnResetHeader.addEventListener("click", resetAllNominal);
+      ui.btnResetDrawer.addEventListener("click", resetAllNominal);
+
+      ui.btnTheme.addEventListener("click", () => {
+        state.dark = !state.dark;
+        document.body.classList.toggle("dark", state.dark);
+        ui.btnTheme.textContent = state.dark ? "☀️ Tema Claro (Informe Word)" : "🌙 Modo Oscuro";
+        drawAllStatic();
+        renderDynamicAll();
+      });
+
+      // Checkboxes de Sección 3
+      document.getElementById("chkVl").addEventListener("change", (e) => { state.showVl = e.target.checked; renderDynamicAll(); });
+      document.getElementById("chkVm").addEventListener("change", (e) => { state.showVm = e.target.checked; renderDynamicAll(); });
+      document.getElementById("chkVin").addEventListener("change", (e) => { state.showVin = e.target.checked; renderDynamicAll(); });
+      document.getElementById("chkIq2").addEventListener("change", (e) => { state.showIq2 = e.target.checked; renderDynamicAll(); });
+      document.getElementById("chkIq3").addEventListener("change", (e) => { state.showIq3 = e.target.checked; renderDynamicAll(); });
+      document.getElementById("chkIc1").addEventListener("change", (e) => { state.showIc1 = e.target.checked; renderDynamicAll(); });
+
+      window.addEventListener("resize", () => {
+        drawAllStatic();
+        renderDynamicAll();
+      });
+    }
+
+    window.addEventListener("load", () => {
+      bindEvents();
+      drawAllStatic();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
